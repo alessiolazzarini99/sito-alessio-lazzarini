@@ -27,3 +27,9 @@ assets/placeholder_header_002.jpg
 assets/placeholder_pilota_compressed.jpg
 assets/placeholder_servizi_*.jpeg
 assets/placeholder_gearmatters_web.mp4
+
+# Documentazione interna
+CLAUDE.md
+
+# Originali delle foto matrimonio: sul sito si usano le WebP in assets/web/
+assets/matrimonio-*.jpg
