@@ -26,12 +26,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       font-family: 'Inter', sans-serif;
       background: #0a0a0a;
       color: #fff;
-      overflow-x: hidden;
     }
 
     /* ── NAV ── */
@@ -201,6 +200,7 @@
 
     /* ── MOBILE ── */
     @media (max-width: 768px) {
+      nav { min-height: 76px; }
       nav { padding: 18px 20px; }
       .nav-title { display: none; }
       #lap-header { padding: 120px 20px 60px; }
@@ -215,8 +215,26 @@
       footer { flex-direction: column; gap: 8px; padding: 20px; text-align: center; }
     }
   </style>
+  <link rel="stylesheet" href="assets/menu.css">
 </head>
 <body>
+
+  <button id="hbg-btn" type="button" aria-label="Apri menu" aria-expanded="false" aria-controls="hbg-overlay">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <div id="hbg-overlay">
+    <a href="index.html">Homepage</a>
+    <a href="portfolio.html">Lavori</a>
+    <a href="lapponia.html" aria-current="page">Lapponia</a>
+    <a href="sviluppo-web.html">Sviluppo web</a>
+    <a href="index.html#servizi">Servizi</a>
+    <a href="index.html#pacchetti">Pacchetti</a>
+    <a href="index.html#contatti">Contatti</a>
+    <div id="hbg-footer">alessiolazzarini.com</div>
+  </div>
+
 
   <!-- NAV -->
   <nav>
@@ -377,5 +395,6 @@
       document.querySelectorAll('video').forEach(v => obs.observe(v));
     })();
   </script>
+  <script src="assets/menu.js"></script>
 </body>
 </html>

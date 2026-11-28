@@ -1633,33 +1633,6 @@
     .pkg-note-link { color: rgba(255,255,255,0.5); text-decoration: none; }
     .pkg-note-link:hover { color: rgba(255,255,255,0.8); }
 
-    /* ── SHOWREEL CARD ── */
-    .showreel-card {
-      position: relative; width: 100%; height: 300px;
-      background: #080808; overflow: hidden;
-      border-top: 0.5px solid rgba(255,255,255,0.05);
-      border-bottom: 0.5px solid rgba(255,255,255,0.05);
-    }
-    .showreel-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .showreel-media {
-      position: absolute; inset: 0; background: #08090c;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 300; letter-spacing: 0.18em;
-      color: rgba(255,255,255,0.06); text-transform: uppercase;
-    }
-    .showreel-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(8,8,8,0.92) 0%, rgba(8,8,8,0.08) 65%, transparent 100%);
-      z-index: 1;
-    }
-    .showreel-content { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: 32px 48px; }
-    .showreel-eyebrow {
-      font-size: 9px; font-weight: 300; letter-spacing: 0.2em;
-      color: rgba(255,255,255,0.3); text-transform: uppercase;
-      margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
-    }
-    .showreel-eyebrow::before { content: ''; display: block; width: 24px; height: 0.5px; background: rgba(255,255,255,0.2); }
-    .showreel-title { font-size: 26px; font-weight: 300; color: #fff; letter-spacing: -0.02em; text-align: center; }
 
     /* ── INSTA CARD — verify + azioni con numeri ── */
     .insta-handle-wrap { display: flex; align-items: center; gap: 3px; }
@@ -1971,12 +1944,14 @@
       .section-sub { text-align: center; }
 
       /* ── HERO ── */
-      .hero-content { padding: 0 24px 36px; }
+      /* 96px: i contatori restano sopra i pulsanti fissi audio e WhatsApp */
+      .hero-content { padding: 0 24px 96px; }
       .hero-name { font-size: clamp(36px, 8vw, 56px); text-align: center; }
       .hero-eyebrow { font-size: 9px; text-align: center; }
       .hero-role { margin-bottom: 28px; gap: 8px; justify-content: center; }
       .role-item { font-size: 12px; }
-      .rec-indicator { top: 62px; right: 20px; }
+      /* a sinistra, all'altezza del pulsante menu (in alto a destra) */
+      .rec-indicator { top: 32px; left: 20px; right: auto; }
       .scroll-hint { display: none; }
       .hero-bottom { justify-content: flex-start; }
 
@@ -2081,9 +2056,6 @@
       .contact-title { font-size: 22px; text-align: center; }
       .contact-sub { text-align: center; }
 
-      /* ── SHOWREEL ── */
-      .showreel-content { padding: 24px 20px; }
-      .showreel-title { font-size: 18px; }
 
       /* ── SPORT 3 COL ── */
       .sport-layout-3 { padding: 0 20px; grid-template-columns: 1fr; }
@@ -2252,18 +2224,6 @@
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* showreel card carousel */
-    .showreel-card .carousel-wrapper { position: absolute; inset: 0; z-index: 0; }
-    .showreel-card .carousel-track { height: 100%; }
-    .showreel-card .carousel-slide { height: 100%; position: relative; }
-    .showreel-card .carousel-slide video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .showreel-card .carousel-slide .showreel-media { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-    .showreel-card .carousel-btn { z-index: 20; }
-    .showreel-dots-row {
-      position: absolute; bottom: 62px; left: 0; right: 0; z-index: 20;
-      pointer-events: none;
-    }
-    .showreel-dots-row .carousel-dot { pointer-events: auto; }
 
     /* sequence video card */
     .seq-video-card {
@@ -2375,7 +2335,7 @@
 
     /* ── TITOLI PRINCIPALI SEZIONI — font-weight 700 ── */
     .wf-title, .port-title, .pkg-intro-title, .contact-title,
-    .cta-title, .showreel-title, .drone-hero-title {
+    .cta-title, .drone-hero-title {
       font-weight: 700;
     }
 
@@ -3059,72 +3019,8 @@
 
   </style>
 
-  <style id="hbg-style">
-#hbg-btn {
-  display: none;
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 99999;
-  width: 44px;
-  height: 44px;
-  background: rgba(10,10,10,0.9);
-  border: 0.5px solid rgba(255,255,255,0.15);
-  border-radius: 6px;
-  cursor: pointer;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-#hbg-btn span {
-  display: block;
-  width: 18px;
-  height: 1px;
-  background: #fff;
-  transition: all 0.25s ease;
-}
-#hbg-overlay {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 99998;
-  background: #080808;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-}
-#hbg-overlay a {
-  display: block;
-  width: 260px;
-  padding: 18px 0;
-  text-align: center;
-  font-family: Inter, sans-serif;
-  font-size: 22px;
-  font-weight: 200;
-  color: rgba(255,255,255,0.8);
-  text-decoration: none;
-  border-bottom: 0.5px solid rgba(255,255,255,0.08);
-  letter-spacing: 0.04em;
-  transition: color 0.2s ease;
-}
-#hbg-overlay a:hover { color: #fff; }
-#hbg-footer {
-  margin-top: 32px;
-  font-size: 10px;
-  color: rgba(255,255,255,0.15);
-  letter-spacing: 0.15em;
-  font-family: Inter, sans-serif;
-}
-@media (max-width: 768px) {
-  #hbg-btn { display: flex; }
-}
+  <link rel="stylesheet" href="assets/menu.css">
+  <style id="grain-style">
 #grain-overlay {
   position: fixed;
   inset: 0;
@@ -3141,13 +3037,13 @@
 
   <div id="grain-overlay"></div>
 
-  <button id="hbg-btn" aria-label="Menu">
+  <button id="hbg-btn" type="button" aria-label="Apri menu" aria-expanded="false" aria-controls="hbg-overlay">
     <span></span>
     <span></span>
     <span></span>
   </button>
   <div id="hbg-overlay">
-    <a href="index.html">Homepage</a>
+    <a href="index.html" aria-current="page">Homepage</a>
     <a href="portfolio.html">Lavori</a>
     <a href="lapponia.html">Lapponia</a>
     <a href="sviluppo-web.html">Sviluppo web</a>
@@ -3216,18 +3112,19 @@
       </div>
       <div class="hero-counters" id="heroCounters">
         <div class="hero-counter-item">
-          <div class="hero-counter-num" data-target="6" data-suffix="+">0+</div>
+          <div class="hero-counter-num" data-target="6" data-suffix="+">6+</div>
           <div class="hero-counter-label">Matrimoni 2025</div>
         </div>
         <div class="hero-counter-item">
-          <div class="hero-counter-num" data-target="30" data-suffix="+">0+</div>
+          <div class="hero-counter-num" data-target="30" data-suffix="+">30+</div>
           <div class="hero-counter-label">Progetti realizzati</div>
         </div>
         <div class="hero-counter-item">
-          <div class="hero-counter-num" data-target="3" data-suffix="">0</div>
+          <div class="hero-counter-num" data-target="3" data-suffix="">3</div>
           <div class="hero-counter-label">Collaborazioni turistiche</div>
         </div>
       </div>
+      <script>document.querySelectorAll("#heroCounters [data-target]").forEach(function(e){e.textContent="0"+(e.getAttribute("data-suffix")||"")});</script>
     </div>
   </section>
 
@@ -3238,18 +3135,19 @@
       <div class="bio-text">Mi chiamo Alessio, ho 26 anni e sono fotografo, videomaker e operatore drone certificato ENAC nel Triveneto. Trasformo momenti in immagini che durano — dal drone alla sala montaggio, ogni progetto è fatto con cura e una visione cinematografica.</div>
       <div class="bio-counters" id="bioCounters">
         <div class="bio-counter">
-          <span class="bio-counter-num" data-target="5" data-suffix="+">0+</span>
+          <span class="bio-counter-num" data-target="5" data-suffix="+">5+</span>
           <span class="bio-counter-label">Anni di esperienza</span>
         </div>
         <div class="bio-counter">
-          <span class="bio-counter-num" data-target="30" data-suffix="+">0+</span>
+          <span class="bio-counter-num" data-target="30" data-suffix="+">30+</span>
           <span class="bio-counter-label">Progetti realizzati</span>
         </div>
         <div class="bio-counter">
-          <span class="bio-counter-num" data-target="6" data-suffix="">0</span>
+          <span class="bio-counter-num" data-target="6" data-suffix="">6</span>
           <span class="bio-counter-label">Matrimoni 2025</span>
         </div>
       </div>
+      <script>document.querySelectorAll("#bioCounters [data-target]").forEach(function(e){e.textContent="0"+(e.getAttribute("data-suffix")||"")});</script>
     </div>
     <div class="bio-right" id="bioRight">
       <div class="bio-row">
@@ -3817,37 +3715,6 @@
     </div>
   </section>
 
-  <!-- SHOWREEL -->
-  <div class="showreel-card" data-carousel style="display:none">
-    <!-- Carousel (z-index 0, dietro overlay e content) -->
-    <div class="carousel-wrapper">
-      <div class="carousel-track">
-        <!-- Slide 1 — TODO: assets/placeholder-showreel — file non trovato, aggiungere quando disponibile -->
-        <div class="carousel-slide">
-          <div class="showreel-media">[ showreel · 30–60s · loop · no audio ]</div>
-        </div>
-        <!-- Slide 2 — slot vuoto per contenuto futuro -->
-        <div class="carousel-slide carousel-empty-slide">
-          <div class="showreel-media" style="background:#090909;">
-            <span class="carousel-empty-label">Prossimamente</span>
-          </div>
-        </div>
-        <!-- Slide 3 — slot vuoto per contenuto futuro -->
-        <div class="carousel-slide carousel-empty-slide">
-          <div class="showreel-media" style="background:#080808;"></div>
-        </div>
-      </div>
-      <button class="carousel-btn carousel-prev" aria-label="Precedente">‹</button>
-      <button class="carousel-btn carousel-next" aria-label="Successivo">›</button>
-    </div>
-    <!-- Dots sopra overlay -->
-    <div class="showreel-dots-row carousel-dots-row"></div>
-    <div class="showreel-overlay"></div>
-    <div class="showreel-content">
-      <div class="showreel-eyebrow">Showreel</div>
-      <div class="showreel-title">Il lavoro parla da solo</div>
-    </div>
-  </div>
 
   <!-- 03 COLLABORAZIONI -->
   <section id="collaborazioni">
@@ -4099,7 +3966,7 @@
       <div class="ctx-item"><div class="ctx-name">Garda Trentino</div><div class="ctx-desc">Riprese aeree invernali e contenuti per i canali social ufficiali della destinazione turistica.</div></div>
       <div class="ctx-item"><div class="ctx-name">Bike Festival Riva</div><div class="ctx-desc">Copertura fotografica dell'evento internazionale di mountain bike di Riva del Garda.</div></div>
       <div class="ctx-item"><div class="ctx-name">Comano Auto</div><div class="ctx-desc">Video automotive per la presentazione della nuova gamma vetture sul canale social.</div></div>
-      <div class="ctx-item"><div class="ctx-name">Nordik Camper</div><div class="ctx-desc">Documentario di viaggio in Lapponia. Collaborazione in cambio di servizi fotografici.</div></div>
+      <div class="ctx-item"><div class="ctx-name">Nordic Camper</div><div class="ctx-desc">Documentario di viaggio in Lapponia. Collaborazione in cambio di servizi fotografici.</div></div>
     </div>
   </section>
 
@@ -5216,23 +5083,23 @@
         <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Bello il video, bravo!</div><div class="rec-author">Gianluca</div></div>
         <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Buongiorno, bello l'aftermovie!</div><div class="rec-author">Giacomo</div></div>
         <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Molto bello, grande! Adesso lo condivido anche con gli altri! Super e anche velocissimo sei stato! Anche le foto belleeeee, grazie ancora!</div><div class="rec-author">Sara</div></div>
-        <!-- Set 2 — duplicato per loop senza stacco -->
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Bellazzeee! Bravo Alessio proprio belle. Grazie ancora</div><div class="rec-author">Comano Mountain Runners</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Grazie a te del tuo splendido lavoro e per la disponibilità. A presto e buon proseguimento!</div><div class="rec-author">Sara</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Bellissime foto Alessio!</div><div class="rec-author">Marco</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Sei una macchina! Super bravo e complimenti da tutta la proloco</div><div class="rec-author">Martin</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Bellissimo video grande</div><div class="rec-author">Vassilly</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Molto belle le foto!</div><div class="rec-author">Enrico — Pro Loco Lardaro</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Bello il reel, grazie!</div><div class="rec-author">Gabriele — Garda Dolomiti</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Volevamo ringraziarti, siamo stati molto contenti di te! Avrai un futuro bellissimo in questo campo, sicuro.</div><div class="rec-author">Isabel</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Mi è scesa una lacrima. È stupendo! Sei un professionista vero. Complimenti, ti ammiro tanto per quello che sei diventato, personalmente e professionalmente.</div><div class="rec-author">Genny</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Mamma mia sono stupende! Non ti ringrazierò mai abbastanza per avermi lasciato questi ricordi! Sono davvero stupende, grazie grazie grazie.</div><div class="rec-author">Silvia</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Ciao Ale, perfetto, tutti contenti!</div><div class="rec-author">Christian</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Stiamo guardando il video e ci pare davvero ottimo.</div><div class="rec-author">Matteo</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Belle le foto complimenti!</div><div class="rec-author">Monica — Ufficio Stampa Tonina</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Bello il video, bravo!</div><div class="rec-author">Gianluca</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Buongiorno, bello l'aftermovie!</div><div class="rec-author">Giacomo</div></div>
-        <div class="rec-card"><div class="rec-quote-mark">"</div><div class="rec-text">Molto bello, grande! Adesso lo condivido anche con gli altri! Super e anche velocissimo sei stato! Anche le foto belleeeee, grazie ancora!</div><div class="rec-author">Sara</div></div>
+        <!-- Set 2 — duplicato per loop senza stacco: nascosto a screen reader e tastiera -->
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Bellazzeee! Bravo Alessio proprio belle. Grazie ancora</div><div class="rec-author">Comano Mountain Runners</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Grazie a te del tuo splendido lavoro e per la disponibilità. A presto e buon proseguimento!</div><div class="rec-author">Sara</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Bellissime foto Alessio!</div><div class="rec-author">Marco</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Sei una macchina! Super bravo e complimenti da tutta la proloco</div><div class="rec-author">Martin</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Bellissimo video grande</div><div class="rec-author">Vassilly</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Molto belle le foto!</div><div class="rec-author">Enrico — Pro Loco Lardaro</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Bello il reel, grazie!</div><div class="rec-author">Gabriele — Garda Dolomiti</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Volevamo ringraziarti, siamo stati molto contenti di te! Avrai un futuro bellissimo in questo campo, sicuro.</div><div class="rec-author">Isabel</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Mi è scesa una lacrima. È stupendo! Sei un professionista vero. Complimenti, ti ammiro tanto per quello che sei diventato, personalmente e professionalmente.</div><div class="rec-author">Genny</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Mamma mia sono stupende! Non ti ringrazierò mai abbastanza per avermi lasciato questi ricordi! Sono davvero stupende, grazie grazie grazie.</div><div class="rec-author">Silvia</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Ciao Ale, perfetto, tutti contenti!</div><div class="rec-author">Christian</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Stiamo guardando il video e ci pare davvero ottimo.</div><div class="rec-author">Matteo</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Belle le foto complimenti!</div><div class="rec-author">Monica — Ufficio Stampa Tonina</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Bello il video, bravo!</div><div class="rec-author">Gianluca</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Buongiorno, bello l'aftermovie!</div><div class="rec-author">Giacomo</div></div>
+        <div class="rec-card" aria-hidden="true" inert><div class="rec-quote-mark">"</div><div class="rec-text">Molto bello, grande! Adesso lo condivido anche con gli altri! Super e anche velocissimo sei stato! Anche le foto belleeeee, grazie ancora!</div><div class="rec-author">Sara</div></div>
       </div>
     </div>
   </section>
@@ -5496,7 +5363,7 @@
       const total = slides.length;
       const prevBtn = host.querySelector('.carousel-prev');
       const nextBtn = host.querySelector('.carousel-next');
-      const dotsRow = host.querySelector('.carousel-dots-row, .showreel-dots-row');
+      const dotsRow = host.querySelector('.carousel-dots-row');
       const counter = host.querySelector('.carousel-counter-badge');
       let current = 0;
 
@@ -5740,7 +5607,6 @@
     document.querySelector('.filters')?.classList.add('reveal');
     document.querySelector('.port-load')?.classList.add('reveal');
     document.querySelector('.gear-featured')?.classList.add('reveal');
-    document.querySelector('.showreel-card')?.classList.add('reveal');
     document.querySelector('.wedding-reel')?.classList.add('reveal');
     document.querySelector('.sport-showreel')?.classList.add('reveal');
     document.querySelector('.sport-video-wrap')?.classList.add('reveal');
@@ -6822,56 +6688,6 @@
   })();
   </script>
 
-  <script>
-(function() {
-  var btn = document.getElementById('hbg-btn');
-  var overlay = document.getElementById('hbg-overlay');
-  var spans = btn.querySelectorAll('span');
-  var isOpen = false;
-
-  function open() {
-    isOpen = true;
-    overlay.style.display = 'flex';
-    setTimeout(function() {
-      overlay.style.opacity = '0';
-    }, 10);
-    setTimeout(function() {
-      overlay.style.transition = 'opacity 0.3s ease';
-      overlay.style.opacity = '1';
-    }, 20);
-    // animazione X sul bottone
-    spans[0].style.transform = 'translateY(6px) rotate(45deg)';
-    spans[1].style.opacity = '0';
-    spans[2].style.transform = 'translateY(-6px) rotate(-45deg)';
-  }
-
-  function close() {
-    isOpen = false;
-    overlay.style.opacity = '0';
-    setTimeout(function() {
-      overlay.style.display = 'none';
-      overlay.style.opacity = '';
-      overlay.style.transition = '';
-    }, 300);
-    // ripristino span
-    spans[0].style.transform = '';
-    spans[1].style.opacity = '';
-    spans[2].style.transform = '';
-  }
-
-  btn.addEventListener('click', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    isOpen ? close() : open();
-  });
-
-  var links = overlay.querySelectorAll('a');
-  links.forEach(function(link) {
-    link.addEventListener('click', function() {
-      close();
-    });
-  });
-})();
-  </script>
+  <script src="assets/menu.js"></script>
 </body>
 </html>
