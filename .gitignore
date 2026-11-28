@@ -18,3 +18,8 @@ index_backup*
 node_modules/
 .claude/
 _dev/
+
+# Mai nel repo pubblico: documentazione interna e impostazioni locali di Claude
+CLAUDE.md
+.claude/
+**/.DS_Store
