@@ -307,7 +307,7 @@
     <div class="lap-video-title reveal">Video e reel</div>
     <div class="lap-video-grid">
       <div class="lap-video-wrap reveal" style="--reveal-delay:0ms">
-        <video loop muted playsinline preload="none" poster="assets/web/lapponia-1-poster.webp">
+        <video loop muted playsinline preload="none" data-poster="assets/web/lapponia-1-poster.webp">
           <source src="assets/web/lapponia-1-540.mp4" type="video/mp4" media="(max-width: 768px)">
           <source src="assets/web/lapponia-1-720.mp4" type="video/mp4">
         </video>
@@ -318,7 +318,7 @@
         </div>
       </div>
       <div class="lap-video-wrap reveal" style="--reveal-delay:120ms">
-        <video loop muted playsinline preload="none" poster="assets/web/lapponia-2-poster.webp">
+        <video loop muted playsinline preload="none" data-poster="assets/web/lapponia-2-poster.webp">
           <source src="assets/web/lapponia-2-540.mp4" type="video/mp4" media="(max-width: 768px)">
           <source src="assets/web/lapponia-2-720.mp4" type="video/mp4">
         </video>
@@ -405,6 +405,18 @@
         });
       }, { rootMargin: '200px 0px' });
       document.querySelectorAll('video').forEach(v => obs.observe(v));
+    })();
+  </script>
+  <script>
+    // Poster dei video: caricati solo quando il video si avvicina allo schermo, così non rallentano il primo disegno
+    (function () {
+      var vids = document.querySelectorAll('video[data-poster]');
+      function set(v) { v.poster = v.getAttribute('data-poster'); }
+      if (!('IntersectionObserver' in window)) { vids.forEach(set); return; }
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { set(e.target); obs.unobserve(e.target); } });
+      }, { rootMargin: '800px 0px' });
+      vids.forEach(function (v) { obs.observe(v); });
     })();
   </script>
   <script src="assets/menu.js"></script>

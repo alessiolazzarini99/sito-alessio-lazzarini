@@ -496,7 +496,7 @@
     <!-- Per aziende -->
     <div class="subsection-label reveal" style="--reveal-delay:200ms">Per aziende</div>
     <div class="port-video-wrap reveal" style="--reveal-delay:260ms">
-      <video playsinline preload="none" poster="assets/web/intervista-agrilife-poster.webp" data-click-play>
+      <video playsinline preload="none" data-poster="assets/web/intervista-agrilife-poster.webp" data-click-play>
         <source src="assets/web/intervista-agrilife.mp4" type="video/mp4">
       </video>
       <div class="port-video-overlay">
@@ -537,7 +537,7 @@
     <h2 class="section-title reveal" style="--reveal-delay:80ms">Racconti brevi — storie vere</h2>
 
     <div class="port-video-wrap reveal" style="--reveal-delay:180ms; margin-top:40px;">
-      <video playsinline preload="none" poster="assets/web/documentario-valle-don-pedro-poster.webp" data-click-play>
+      <video playsinline preload="none" data-poster="assets/web/documentario-valle-don-pedro-poster.webp" data-click-play>
         <source src="assets/web/documentario-valle-don-pedro.mp4" type="video/mp4">
       </video>
       <div class="port-video-overlay">
@@ -561,7 +561,7 @@
     <h2 class="section-title reveal" style="--reveal-delay:80ms">Video branded — ogni auto ha una storia</h2>
 
     <div class="port-video-wrap reveal" style="--reveal-delay:180ms; margin-top:40px;">
-      <video loop muted playsinline preload="none" poster="assets/web/comano-auto-poster.webp">
+      <video loop muted playsinline preload="none" data-poster="assets/web/comano-auto-poster.webp">
         <source src="assets/web/comano-auto-540.mp4" type="video/mp4" media="(max-width: 768px)">
         <source src="assets/web/comano-auto-1080.mp4" type="video/mp4">
       </video>
@@ -588,7 +588,7 @@
 
       <!-- Video 1 -->
       <div class="port-video-wrap">
-        <video loop muted playsinline preload="none" poster="assets/web/progetto-1-poster.webp">
+        <video loop muted playsinline preload="none" data-poster="assets/web/progetto-1-poster.webp">
           <source src="assets/web/progetto-1-540.mp4" type="video/mp4" media="(max-width: 768px)">
           <source src="assets/web/progetto-1-720.mp4" type="video/mp4">
         </video>
@@ -604,7 +604,7 @@
 
       <!-- Video 2 -->
       <div class="port-video-wrap">
-        <video playsinline preload="none" poster="assets/web/progetto-2-poster.webp" data-click-play>
+        <video playsinline preload="none" data-poster="assets/web/progetto-2-poster.webp" data-click-play>
           <source src="assets/web/progetto-2.mp4" type="video/mp4">
         </video>
         <div class="port-video-overlay">
@@ -745,6 +745,18 @@
           video.focus();
         });
       });
+    })();
+  </script>
+  <script>
+    // Poster dei video: caricati solo quando il video si avvicina allo schermo, così non rallentano il primo disegno
+    (function () {
+      var vids = document.querySelectorAll('video[data-poster]');
+      function set(v) { v.poster = v.getAttribute('data-poster'); }
+      if (!('IntersectionObserver' in window)) { vids.forEach(set); return; }
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { set(e.target); obs.unobserve(e.target); } });
+      }, { rootMargin: '800px 0px' });
+      vids.forEach(function (v) { obs.observe(v); });
     })();
   </script>
   <script src="assets/menu.js"></script>
