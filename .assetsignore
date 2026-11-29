@@ -36,3 +36,20 @@ assets/matrimonio-*.jpg
 
 # Vecchia pagina coming soon: resta in locale, non va online
 splash.html
+
+# Fase 2 (29.11.2026): video e loghi sostituiti dalle versioni in assets/web/; gli originali restano in locale
+assets/Comano_auto_v2.mp4
+assets/documentario_valle_don_pedro.mp4
+assets/intervista_agrilife.mp4
+assets/placeholder_lapponia_1_web.mp4
+assets/placeholder_lapponia_2_web.mp4
+assets/placeholder_progetto1_web.mp4
+assets/placeholder_progetto2_compressed.mp4
+assets/placeholder_sequenza_calcio2_web.mp4
+assets/web/garda-trentino-1.mp4
+assets/web/garda-trentino-2.mp4
+assets/web/garda-trentino-3.mp4
+assets/web/workflow-apps.mp4
+assets/logo gardatrentino.png
+assets/logo bike festival.png
+assets/logo kumbe.png

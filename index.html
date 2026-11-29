@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Alessio Lazzarini — Fotografo & Videomaker</title>
+  <!-- Immagine della hero: scaricata subito, versione verticale su mobile -->
+  <link rel="preload" as="image" type="image/webp" media="(max-width: 768px)" imagesrcset="assets/web/header-002-mobile-720.webp 720w, assets/web/header-002-mobile-1100.webp 1100w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" media="(min-width: 769px)" imagesrcset="assets/web/placeholder-header-002-1200.jpg 1200w, assets/web/placeholder-header-002-2400.jpg 2400w" imagesizes="100vw" fetchpriority="high">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="assets/icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3115,12 +3118,15 @@
 
   <!-- 01 HERO -->
   <section id="hero">
+    <picture>
+      <source media="(max-width: 768px)" type="image/webp" srcset="assets/web/header-002-mobile-720.webp 720w, assets/web/header-002-mobile-1100.webp 1100w" sizes="100vw">
     <img id="heroParallaxImg"
       src="assets/web/placeholder-header-002-2400.jpg" srcset="assets/web/placeholder-header-002-1200.jpg 1200w, assets/web/placeholder-header-002-2400.jpg 2400w"
       alt="Alessio Lazzarini al lavoro con la fotocamera"
       fetchpriority="high"
       sizes="100vw"
       style="position:absolute;left:0;right:0;top:-10%;width:100%;height:120%;object-fit:cover;opacity:0.6;z-index:0;will-change:transform;">
+    </picture>
     <div class="hero-overlay"></div>
     <div class="hero-nav-spacer"></div>
     <div class="rec-indicator">
@@ -3228,13 +3234,13 @@
 
         <!-- ═══ AGGIUNGI NUOVI LOGHI QUI — solo questo blocco ═══ -->
         <span class="client-logo-wrap" data-brand="Garda Trentino">
-          <img loading="lazy" class="client-logo" src="assets/logo gardatrentino.png" alt="Garda Trentino">
+          <img loading="lazy" class="client-logo" src="assets/web/logo-gardatrentino-300.webp" alt="Garda Trentino">
         </span>
         <span class="client-logo-wrap" data-brand="Bike Festival Riva">
-          <img loading="lazy" class="client-logo" src="assets/logo bike festival.png" alt="Bike Festival Riva">
+          <img loading="lazy" class="client-logo" src="assets/web/logo-bike-festival-300.webp" alt="Bike Festival Riva">
         </span>
         <span class="client-logo-wrap" data-brand="Kumbe">
-          <img loading="lazy" class="client-logo" src="assets/logo kumbe.png" alt="Kumbe">
+          <img loading="lazy" class="client-logo" src="assets/web/logo-kumbe-300.webp" alt="Kumbe">
         </span>
         <!-- ════════════════════════════════════════════════════════ -->
 
@@ -3255,18 +3261,17 @@
       <div class="projects-carousel-track">
         <!-- Slide 1 — SOSTITUIRE titolo -->
         <div class="projects-carousel-slide">
-          <video loop muted playsinline data-silent preload="none">
-            <source src="assets/placeholder_progetto1_web.mp4" type="video/mp4">
-            <source src="assets/placeholder_progetto1_web.mp4">
+          <video loop muted playsinline data-silent preload="none" poster="assets/web/progetto-1-poster.webp">
+            <source src="assets/web/progetto-1-540.mp4" type="video/mp4" media="(max-width: 768px)">
+            <source src="assets/web/progetto-1-720.mp4" type="video/mp4">
           </video>
           <div class="projects-carousel-overlay"></div>
           <div class="projects-carousel-text">Progetto personale — Home <!-- SOSTITUIRE --></div>
         </div>
         <!-- Slide 2 — SOSTITUIRE titolo -->
         <div class="projects-carousel-slide">
-          <video loop muted playsinline data-silent preload="none">
-            <source src="assets/placeholder_progetto2_compressed.mp4" type="video/mp4">
-            <source src="assets/placeholder_progetto2_compressed.mp4">
+          <video loop muted playsinline data-silent preload="none" poster="assets/web/progetto-2-poster.webp">
+            <source src="assets/web/progetto-2.mp4" type="video/mp4">
           </video>
           <div class="projects-carousel-overlay"></div>
           <div class="projects-carousel-text">Progetto personale — United in Grief <!-- SOSTITUIRE --></div>
@@ -3777,20 +3782,23 @@
           <div class="carousel-track">
             <!-- Slide 1 -->
             <div class="carousel-slide">
-              <video loop muted playsinline preload="none" style="width:100%;height:100%;object-fit:cover;display:block;">
-                <source src="assets/web/garda-trentino-1.mp4" type="video/mp4">
+              <video loop muted playsinline preload="none" style="width:100%;height:100%;object-fit:cover;display:block;" poster="assets/web/garda-trentino-1-poster.webp">
+                <source src="assets/web/garda-trentino-1-540.mp4" type="video/mp4" media="(max-width: 768px)">
+                <source src="assets/web/garda-trentino-1-720.mp4" type="video/mp4">
               </video>
             </div>
             <!-- Slide 2 -->
             <div class="carousel-slide">
-              <video loop muted playsinline preload="none" style="width:100%;height:100%;object-fit:cover;display:block;">
-                <source src="assets/web/garda-trentino-2.mp4" type="video/mp4">
+              <video loop muted playsinline preload="none" style="width:100%;height:100%;object-fit:cover;display:block;" poster="assets/web/garda-trentino-2-poster.webp">
+                <source src="assets/web/garda-trentino-2-540.mp4" type="video/mp4" media="(max-width: 768px)">
+                <source src="assets/web/garda-trentino-2-720.mp4" type="video/mp4">
               </video>
             </div>
             <!-- Slide 3 -->
             <div class="carousel-slide">
-              <video loop muted playsinline preload="none" style="width:100%;height:100%;object-fit:cover;display:block;">
-                <source src="assets/web/garda-trentino-3.mp4" type="video/mp4">
+              <video loop muted playsinline preload="none" style="width:100%;height:100%;object-fit:cover;display:block;" poster="assets/web/garda-trentino-3-poster.webp">
+                <source src="assets/web/garda-trentino-3-540.mp4" type="video/mp4" media="(max-width: 768px)">
+                <source src="assets/web/garda-trentino-3-720.mp4" type="video/mp4">
               </video>
             </div>
           </div>
@@ -3893,8 +3901,9 @@
           <div class="carousel-track">
             <!-- Slide 1 — SOSTITUIRE: Comano_auto-1.mov -->
             <div class="carousel-slide">
-              <video loop muted playsinline preload="none">
-                <source src="assets/Comano_auto_v2.mp4" type="video/mp4">
+              <video loop muted playsinline preload="none" poster="assets/web/comano-auto-poster.webp">
+                <source src="assets/web/comano-auto-540.mp4" type="video/mp4" media="(max-width: 768px)">
+                <source src="assets/web/comano-auto-720.mp4" type="video/mp4">
               </video>
             </div>
             <!-- Slide 2 — slot vuoto per video future -->
@@ -3949,14 +3958,16 @@
           <div class="carousel-track">
             <!-- Slide 1 — SOSTITUIRE: placeholder_lapponia_1.mov -->
             <div class="carousel-slide">
-              <video loop muted playsinline preload="none">
-                <source src="assets/placeholder_lapponia_1_web.mp4" type="video/mp4">
+              <video loop muted playsinline preload="none" poster="assets/web/lapponia-1-poster.webp">
+                <source src="assets/web/lapponia-1-540.mp4" type="video/mp4" media="(max-width: 768px)">
+                <source src="assets/web/lapponia-1-720.mp4" type="video/mp4">
               </video>
             </div>
             <!-- Slide 2 — SOSTITUIRE: placeholder_lapponia_2.mov -->
             <div class="carousel-slide">
-              <video loop muted playsinline preload="none">
-                <source src="assets/placeholder_lapponia_2_web.mp4" type="video/mp4">
+              <video loop muted playsinline preload="none" poster="assets/web/lapponia-2-poster.webp">
+                <source src="assets/web/lapponia-2-540.mp4" type="video/mp4" media="(max-width: 768px)">
+                <source src="assets/web/lapponia-2-720.mp4" type="video/mp4">
               </video>
             </div>
             <!-- Slide 3 — slot "Prossimamente" per contenuto futuro -->
@@ -4076,9 +4087,9 @@
     <!-- VIDEO SEQUENZA — card video sotto il carosello -->
     <div class="sport-video-wrap">
       <div class="seq-video-card">
-        <video loop playsinline data-bg preload="none">
-          <source src="assets/placeholder_sequenza_calcio2_web.mp4" type="video/mp4">
-          <source src="assets/placeholder_sequenza_calcio2_web.mp4">
+        <video loop playsinline data-bg preload="none" poster="assets/web/calcio-2-poster.webp">
+          <source src="assets/web/calcio-2-540.mp4" type="video/mp4" media="(max-width: 768px)">
+          <source src="assets/web/calcio-2-1080.mp4" type="video/mp4">
         </video>
         <div class="seq-video-overlay"></div>
 
@@ -4104,7 +4115,7 @@
       <div class="wedding-player-embed">
         <div style="position:relative;padding:0 0 56.25% 0;height:0;">
           <iframe style="position:absolute;top:0;left:0;width:100%;height:100%;"
-            src="https://galleries.vidflow.co/videos/43d75bda"
+            src="https://galleries.vidflow.co/videos/43d75bda" loading="lazy" title="Trailer di matrimonio su Vidflow"
             frameborder="0" allowfullscreen webkitallowfullscreen mozallowfullscreen>
           </iframe>
         </div>
@@ -4342,8 +4353,9 @@
       </div>
       <div class="wf-hero-glow-wrap">
         <div class="wf-hero-video-wrap">
-          <video loop muted playsinline data-silent preload="none">
-            <source src="assets/web/workflow-apps.mp4" type="video/mp4">
+          <video loop muted playsinline data-silent preload="none" poster="assets/web/workflow-apps-poster.webp">
+            <source src="assets/web/workflow-apps-540.mp4" type="video/mp4" media="(max-width: 768px)">
+            <source src="assets/web/workflow-apps-1080.mp4" type="video/mp4">
           </video>
         </div>
       </div>
@@ -6645,6 +6657,8 @@
     lazyVideos.forEach(function(video) {
       const parent = video.parentElement;
       if (!parent) return;
+      // Con un poster il riquadro scuro non serve (coprirebbe il poster)
+      if (video.hasAttribute('poster')) return;
       const style = getComputedStyle(parent);
       if (style.position === 'static') parent.style.position = 'relative';
       const ph = document.createElement('div');

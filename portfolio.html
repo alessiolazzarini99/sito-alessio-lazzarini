@@ -162,6 +162,23 @@
       z-index: 2;
     }
     .port-video-wrap:hover .port-video-speaker { opacity: 1; }
+    /* Video "clicca e guarda" */
+    .port-video-wrap.click-play .port-video-speaker { display: none; }
+    .video-play-btn {
+      position: absolute; left: 50%; top: 50%; z-index: 3;
+      width: 68px; height: 68px; border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(10,10,10,0.55);
+      border: 0.5px solid rgba(255,255,255,0.35);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .video-play-btn svg { width: 26px; height: 26px; fill: #fff; margin-left: 3px; }
+    .video-play-btn:hover { background: rgba(10,10,10,0.75); transform: translate(-50%, -50%) scale(1.06); }
+    .video-play-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .port-video-wrap.playing .port-video-overlay { opacity: 0; transition: opacity 0.3s ease; }
     .port-video-speaker svg { width: 13px; height: 13px; fill: rgba(255,255,255,0.7); }
 
     /* ── VIDEO DUO ── */
@@ -407,7 +424,7 @@
                   border:0.5px solid rgba(255,255,255,0.08);">
         <iframe
           style="position:absolute;inset:0;width:100%;height:100%;"
-          src="https://galleries.vidflow.co/videos/43d75bda"
+          src="https://galleries.vidflow.co/videos/43d75bda" loading="lazy" title="Trailer di matrimonio su Vidflow"
           frameborder="0" allowfullscreen webkitallowfullscreen mozallowfullscreen>
         </iframe>
       </div>
@@ -479,8 +496,8 @@
     <!-- Per aziende -->
     <div class="subsection-label reveal" style="--reveal-delay:200ms">Per aziende</div>
     <div class="port-video-wrap reveal" style="--reveal-delay:260ms">
-      <video loop muted playsinline preload="none">
-        <source src="assets/intervista_agrilife.mp4" type="video/mp4">
+      <video playsinline preload="none" poster="assets/web/intervista-agrilife-poster.webp" data-click-play>
+        <source src="assets/web/intervista-agrilife.mp4" type="video/mp4">
       </video>
       <div class="port-video-overlay">
         <div class="port-video-title">Agrilife — Intervista aziendale</div>
@@ -520,8 +537,8 @@
     <h2 class="section-title reveal" style="--reveal-delay:80ms">Racconti brevi — storie vere</h2>
 
     <div class="port-video-wrap reveal" style="--reveal-delay:180ms; margin-top:40px;">
-      <video loop muted playsinline preload="none">
-        <source src="assets/documentario_valle_don_pedro.mp4" type="video/mp4">
+      <video playsinline preload="none" poster="assets/web/documentario-valle-don-pedro-poster.webp" data-click-play>
+        <source src="assets/web/documentario-valle-don-pedro.mp4" type="video/mp4">
       </video>
       <div class="port-video-overlay">
         <div class="port-video-title">La Valle di Don Pedro</div>
@@ -544,8 +561,9 @@
     <h2 class="section-title reveal" style="--reveal-delay:80ms">Video branded — ogni auto ha una storia</h2>
 
     <div class="port-video-wrap reveal" style="--reveal-delay:180ms; margin-top:40px;">
-      <video loop muted playsinline preload="none">
-        <source src="assets/Comano_auto_v2.mp4" type="video/mp4">
+      <video loop muted playsinline preload="none" poster="assets/web/comano-auto-poster.webp">
+        <source src="assets/web/comano-auto-540.mp4" type="video/mp4" media="(max-width: 768px)">
+        <source src="assets/web/comano-auto-1080.mp4" type="video/mp4">
       </video>
       <div class="port-video-overlay">
         <div class="port-video-title">Comano Auto — Audi</div>
@@ -570,8 +588,9 @@
 
       <!-- Video 1 -->
       <div class="port-video-wrap">
-        <video loop muted playsinline preload="none">
-          <source src="assets/placeholder_progetto1_web.mp4" type="video/mp4">
+        <video loop muted playsinline preload="none" poster="assets/web/progetto-1-poster.webp">
+          <source src="assets/web/progetto-1-540.mp4" type="video/mp4" media="(max-width: 768px)">
+          <source src="assets/web/progetto-1-720.mp4" type="video/mp4">
         </video>
         <div class="port-video-overlay">
           <div class="port-video-title">Progetto personale — Lapponia 1</div>
@@ -585,8 +604,8 @@
 
       <!-- Video 2 -->
       <div class="port-video-wrap">
-        <video loop muted playsinline preload="none">
-          <source src="assets/placeholder_progetto2_compressed.mp4" type="video/mp4">
+        <video playsinline preload="none" poster="assets/web/progetto-2-poster.webp" data-click-play>
+          <source src="assets/web/progetto-2.mp4" type="video/mp4">
         </video>
         <div class="port-video-overlay">
           <div class="port-video-title">Progetto personale — Lapponia 2</div>
@@ -683,7 +702,7 @@
 
       document.querySelectorAll('.port-video-wrap').forEach(wrap => {
         const video = wrap.querySelector('video');
-        if (!video) return;
+        if (!video || video.hasAttribute('data-click-play')) return;
         wrap.addEventListener('mouseenter', () => fadeIn(video));
         wrap.addEventListener('mouseleave', () => fadeOut(video));
       });
@@ -699,7 +718,33 @@
           else e.target.pause();
         });
       }, { rootMargin: '200px 0px' });
-      document.querySelectorAll('video').forEach(v => obs.observe(v));
+      document.querySelectorAll('video:not([data-click-play])').forEach(v => obs.observe(v));
+    })();
+
+    // Video "clicca e guarda": poster + pulsante play, nessun download prima del clic
+    (function () {
+      const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+      document.querySelectorAll('video[data-click-play]').forEach(video => {
+        const wrap = video.closest('.port-video-wrap');
+        if (!wrap) return;
+        wrap.classList.add('click-play');
+        const title = wrap.querySelector('.port-video-title');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'video-play-btn';
+        btn.setAttribute('aria-label', 'Riproduci il video' + (title ? ': ' + title.textContent.trim() : ''));
+        btn.innerHTML = icon;
+        wrap.appendChild(btn);
+        btn.addEventListener('click', () => {
+          wrap.classList.add('playing');
+          video.controls = true;
+          video.muted = false;
+          video.volume = 1;
+          video.play().catch(() => {});
+          btn.remove();
+          video.focus();
+        });
+      });
     })();
   </script>
   <script src="assets/menu.js"></script>
