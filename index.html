@@ -1397,6 +1397,7 @@
     .form-select { width: 100%; height: 40px; background: #0f0f0f; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 2px; padding: 0 12px; font-size: 12px; font-weight: 300; color: rgba(255,255,255,0.35); font-family: 'Inter', sans-serif; appearance: none; outline: none; }
     .form-submit { margin-top: 16px; width: 100%; height: 44px; background: rgba(255,255,255,0.85); border: none; border-radius: 2px; font-size: 11px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #0a0a0a; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s; }
     .form-submit:hover { background: #fff; }
+    .form-status { margin-top: 14px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.85); }
     .form-error {
       font-size: 10px; font-weight: 300;
       color: rgba(255,100,100,0.8);
@@ -5264,17 +5265,17 @@
       <div class="contact-title">Iniziamo a parlare</div>
       <div class="contact-sub">Compila il form e ti rispondo entro 24 ore. Per richieste urgenti scrivi direttamente via email o Instagram.</div>
       <div class="form-field">
-        <label class="form-label">Nome e cognome</label>
+        <label class="form-label" for="formNome">Nome e cognome</label>
         <input class="form-input" id="formNome" type="text" placeholder="Mario Rossi" />
         <div class="form-error" id="errNome">Inserisci il tuo nome</div>
       </div>
       <div class="form-field">
-        <label class="form-label">Email</label>
+        <label class="form-label" for="formEmail">Email</label>
         <input class="form-input" id="formEmail" type="email" placeholder="mario@example.com" />
         <div class="form-error" id="errEmail">Inserisci un'email valida</div>
       </div>
       <div class="form-field">
-        <label class="form-label">Tipo di progetto</label>
+        <label class="form-label" for="formTipo">Tipo di progetto</label>
         <select class="form-select" id="formTipo">
           <option>Seleziona un servizio...</option>
           <option>Fotografia</option>
@@ -5286,11 +5287,14 @@
         </select>
       </div>
       <div class="form-field">
-        <label class="form-label">Raccontami il progetto</label>
+        <label class="form-label" for="formMsg">Raccontami il progetto</label>
         <textarea class="form-textarea" id="formMsg" placeholder="Descrivi brevemente cosa hai in mente..."></textarea>
         <div class="form-error" id="errMsg">Scrivi un messaggio</div>
       </div>
+      <!-- Campo esca: lo compilano solo i bot -->
+      <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="formSitoWeb">Lascia vuoto</label><input id="formSitoWeb" type="text" tabindex="-1" autocomplete="off"></div>
       <button class="form-submit" id="formSubmit">Invia messaggio →</button>
+      <div class="form-status" id="formStatus" role="status" aria-live="polite" hidden></div>
     </div>
     <div class="contact-right reveal" style="--reveal-delay:120ms">
       <div class="contact-info-block">
@@ -6325,14 +6329,48 @@
         if (!msg.value.trim())   { setError(msg,   'errMsg',   true); valid = false; }
         if (!valid) return;
 
-        const subject  = encodeURIComponent('Richiesta dal sito — ' + (tipo.value !== 'Seleziona un servizio...' ? tipo.value : 'Generale'));
-        const body     = encodeURIComponent(
-          'Nome: ' + nome.value.trim() + '\n' +
-          'Email: ' + email.value.trim() + '\n' +
-          'Progetto: ' + tipo.value + '\n\n' +
-          msg.value.trim()
-        );
-        window.open('mailto:alessio.lazzarini99@gmail.com?subject=' + subject + '&body=' + body, '_blank');
+        const tipoScelto = tipo.value !== 'Seleziona un servizio...' ? tipo.value : '';
+        const stato = document.getElementById('formStatus');
+        // Se l'invio non riesce, la richiesta si può mandare dal programma di posta (come prima): non si perde niente
+        function linkEmail() {
+          const subject = encodeURIComponent('Richiesta dal sito – ' + (tipoScelto || 'Generale'));
+          const body = encodeURIComponent('Nome: ' + nome.value.trim() + '\nEmail: ' + email.value.trim() + '\nProgetto: ' + (tipoScelto || '—') + '\n\n' + msg.value.trim());
+          return 'mailto:alessio.lazzarini99@gmail.com?subject=' + subject + '&body=' + body;
+        }
+        btn.disabled = true;
+        const testoBtn = btn.textContent;
+        btn.textContent = 'Invio in corso…';
+        fetch('/api/contatti', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ nome: nome.value.trim(), email: email.value.trim(), tipo: tipoScelto, messaggio: msg.value.trim(), sito_web: document.getElementById('formSitoWeb').value })
+        })
+          .then(r => r.json().catch(() => ({ ok: false })).then(j => ({ status: r.status, j })))
+          .then(({ status, j }) => {
+            if (j.ok) {
+              stato.textContent = 'Messaggio inviato. Ti rispondo entro 24 ore.';
+              stato.hidden = false;
+              nome.value = ''; email.value = ''; msg.value = ''; tipo.selectedIndex = 0;
+              return;
+            }
+            if (status === 400 && j.errors) {
+              if (j.errors.nome) setError(nome, 'errNome', true);
+              if (j.errors.email) setError(email, 'errEmail', true);
+              if (j.errors.messaggio) setError(msg, 'errMsg', true);
+              return;
+            }
+            throw new Error('invio');
+          })
+          .catch(() => {
+            stato.textContent = 'Invio dal sito non riuscito. ';
+            const a = document.createElement('a');
+            a.href = linkEmail();
+            a.textContent = 'Mandamelo per email, il messaggio è già scritto →';
+            a.style.color = '#fff';
+            stato.appendChild(a);
+            stato.hidden = false;
+          })
+          .finally(() => { btn.disabled = false; btn.textContent = testoBtn; });
       });
     })();
 

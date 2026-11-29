@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Questionario sposi 2027 – Alessio Lazzarini</title>
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/listino.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="matrimoni-2027.html">← Torna al listino</a>
+    <a href="index.html"><img src="assets/icons/icon-192.png" alt="" width="28" height="28">alessiolazzarini.com</a>
+  </header>
+
+  <main class="wrap wrap--narrow">
+    <section aria-labelledby="titolo">
+      <p class="eyebrow">Questionario sposi · 2027</p>
+      <h1 id="titolo" style="font-size:clamp(34px,5vw,52px)">Raccontatemi la vostra giornata</h1>
+      <p class="sub" style="font-size:16px;line-height:1.65">Più cose so prima, meno cose si perdono il giorno del matrimonio. Compilatelo entro 30 giorni dalla data: ci vogliono circa 15 minuti. Le risposte arrivano direttamente a me. Se chiudete la pagina, quello che avete scritto resta salvato su questo dispositivo.</p>
+    </section>
+
+    <div class="status status--ok" id="okBox" role="status" tabindex="-1" hidden>
+      <h2>Grazie, ho ricevuto tutto.</h2>
+      <p class="sub">Leggo le risposte e vi scrivo se mi serve qualcosa. Le foto delle persone importanti potete mandarmele su WhatsApp.</p>
+    </div>
+
+    <form id="questionario" action="/api/questionario" method="post" novalidate style="display:flex;flex-direction:column;gap:44px">
+
+      <!-- Campo esca: lo compilano solo i bot -->
+      <div class="esca" aria-hidden="true">
+        <label for="sito_web">Lasciate vuoto questo campo</label>
+        <input id="sito_web" name="sito_web" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <fieldset class="q-section">
+        <legend>1 · Contatti</legend>
+        <div class="field">
+          <label for="nomi">Nomi degli sposi *</label>
+          <input id="nomi" name="nomi" type="text" required maxlength="200" autocomplete="name" aria-describedby="err-nomi">
+          <p class="field-error" id="err-nomi" hidden>Scrivete i vostri nomi.</p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="data">Data del matrimonio *</label>
+            <input id="data" name="data" type="date" required min="2026-01-01" max="2035-12-31" aria-describedby="err-data">
+            <p class="field-error" id="err-data" hidden>Indicate la data del matrimonio.</p>
+          </div>
+          <div class="field">
+            <label for="email">Email (anche per la galleria VidFlow) *</label>
+            <input id="email" name="email" type="email" required maxlength="200" autocomplete="email" aria-describedby="err-email">
+            <p class="field-error" id="err-email" hidden>Serve un indirizzo email valido.</p>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="telefono">Telefono</label>
+            <input id="telefono" name="telefono" type="tel" maxlength="40" autocomplete="tel">
+          </div>
+          <div class="field">
+            <label for="referente">Referente del giorno (nome e numero)</label>
+            <input id="referente" name="referente" type="text" maxlength="200">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>2 · Orari e luoghi</legend>
+        <div class="field"><label for="prep_indirizzi">Indirizzi delle preparazioni (sposa e sposo)</label><textarea id="prep_indirizzi" name="prep_indirizzi" rows="3" maxlength="3000" placeholder="Via, paese, orario indicativo"></textarea></div>
+        <div class="field"><label for="luoghi">Luogo del rito e location del ricevimento</label><textarea id="luoghi" name="luoghi" rows="3" maxlength="3000" placeholder="Chiesa, comune o location, con indirizzo"></textarea></div>
+        <div class="field"><label for="orari_riprese">Orario di inizio riprese e orario di fine previsto</label><textarea id="orari_riprese" name="orari_riprese" rows="2" maxlength="3000" placeholder="Da qui si contano le ore del pacchetto"></textarea></div>
+        <div class="field"><label for="tempo_strada">Quanto tempo di strada c'è tra le due case?</label><textarea id="tempo_strada" name="tempo_strada" rows="2" maxlength="3000"></textarea></div>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>3 · Il rito</legend>
+        <div class="field"><label for="rito_tipo">Religioso, civile o simbolico? Chi lo celebra?</label><textarea id="rito_tipo" name="rito_tipo" rows="2" maxlength="3000"></textarea></div>
+        <div class="field"><label for="rito_momenti">Letture, musica o coro dal vivo, momenti particolari</label><textarea id="rito_momenti" name="rito_momenti" rows="3" maxlength="3000"></textarea></div>
+        <div class="field"><label for="rito_regole">Regole della chiesa o dell'officiante sulle riprese</label><textarea id="rito_regole" name="rito_regole" rows="2" maxlength="3000" placeholder="Dove ci si può muovere, se ci sono limiti"></textarea></div>
+        <fieldset class="choice">
+          <legend>Siete d'accordo ad avere un piccolo microfono addosso durante il rito?</legend>
+          <label><input type="radio" name="microfono" value="Sì"> Sì</label>
+          <label><input type="radio" name="microfono" value="Solo uno dei due"> Solo uno dei due</label>
+          <label><input type="radio" name="microfono" value="Preferiamo di no"> Preferiamo di no</label>
+        </fieldset>
+        <fieldset class="choice">
+          <legend>Se avete il secondo operatore: volete una camera fissa in fondo alla chiesa per tutto il rito?</legend>
+          <label><input type="radio" name="camera_fissa" value="Sì"> Sì</label>
+          <label><input type="radio" name="camera_fissa" value="No"> No</label>
+          <label><input type="radio" name="camera_fissa" value="Non abbiamo il secondo operatore"> Non abbiamo il secondo operatore</label>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>4 · Persone importanti</legend>
+        <p class="q-intro">Mandatemi su WhatsApp una foto di ognuno, con il nome: così le riconosco.</p>
+        <div class="field"><label for="persone">Genitori, nonni, testimoni, fratelli, amici stretti: nome e ruolo</label><textarea id="persone" name="persone" rows="4" maxlength="3000"></textarea></div>
+        <div class="field"><label for="in_disparte">C'è qualcuno che potrebbe stare in disparte e a cui tenete?</label><textarea id="in_disparte" name="in_disparte" rows="2" maxlength="3000"></textarea></div>
+        <div class="field"><label for="discrezione">Situazioni da gestire con discrezione</label><textarea id="discrezione" name="discrezione" rows="2" maxlength="3000" placeholder="Ad esempio genitori separati o un lutto recente"></textarea></div>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>5 · Il ricevimento</legend>
+        <div class="field"><label for="scaletta">Scaletta: discorsi (chi parla e quando), giochi, primo ballo, torta, bouquet, sorprese</label><textarea id="scaletta" name="scaletta" rows="4" maxlength="3000"></textarea></div>
+        <div class="field"><label for="pasto_operatore">Dove posso mangiare durante il pranzo o la cena?</label><textarea id="pasto_operatore" name="pasto_operatore" rows="2" maxlength="3000" placeholder="Tavolo fornitori o altro"></textarea></div>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>6 · Drone</legend>
+        <fieldset class="choice">
+          <legend>La location permette di volare con il drone?</legend>
+          <label><input type="radio" name="drone_volo" value="Sì"> Sì</label>
+          <label><input type="radio" name="drone_volo" value="No"> No</label>
+          <label><input type="radio" name="drone_volo" value="Non lo sappiamo"> Non lo sappiamo</label>
+        </fieldset>
+        <div class="field"><label for="drone_contatto">Contatto del responsabile della location</label><textarea id="drone_contatto" name="drone_contatto" rows="2" maxlength="3000"></textarea></div>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>7 · Stile, ispirazioni e musica</legend>
+        <p class="q-intro">Vi dico subito cosa si può fare con il pacchetto scelto: un video girato da più operatori ha inquadrature che una persona sola non può avere.</p>
+        <div class="field"><label for="ispirazioni">1–3 link di video che vi ispirano (YouTube, Instagram, TikTok) e cosa vi piace di ognuno</label><textarea id="ispirazioni" name="ispirazioni" rows="4" maxlength="3000" placeholder="Il ritmo, i colori, le inquadrature, il modo di raccontare"></textarea></div>
+        <div class="field"><label for="musica">Brani che amate e brani da evitare</label><textarea id="musica" name="musica" rows="3" maxlength="3000" placeholder="I brani commerciali solo per uso privato"></textarea></div>
+        <fieldset class="choice">
+          <legend>Vi piace l'idea di qualche parte in bianco e nero?</legend>
+          <label><input type="radio" name="bianco_nero" value="Sì"> Sì</label>
+          <label><input type="radio" name="bianco_nero" value="No"> No</label>
+          <label><input type="radio" name="bianco_nero" value="Decidi tu"> Decidi tu</label>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>8 · Altri fornitori</legend>
+        <div class="field"><label for="fornitori">Fotografo, wedding planner, DJ: nome e contatto</label><textarea id="fornitori" name="fornitori" rows="3" maxlength="3000"></textarea></div>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>9 · Consenso</legend>
+        <fieldset class="choice">
+          <legend>Posso usare il vostro video come esempio del mio lavoro?</legend>
+          <label><input type="radio" name="consenso" value="Sì, solo con link privato alle coppie che mi contattano"> Sì, solo con link privato alle coppie che mi contattano</label>
+          <label><input type="radio" name="consenso" value="Sì, anche sul sito e sui social"> Sì, anche sul sito e sui social</label>
+          <label><input type="radio" name="consenso" value="Preferiamo di no"> Preferiamo di no</label>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="q-section">
+        <legend>10 · Per finire</legend>
+        <div class="field"><label for="non_mancare">Cosa non deve assolutamente mancare nel vostro video?</label><textarea id="non_mancare" name="non_mancare" rows="4" maxlength="3000"></textarea></div>
+      </fieldset>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <button type="submit" class="btn" id="invia" style="align-self:flex-start">Invia il questionario</button>
+        <p class="field-error" id="err-generale" hidden>Mancano dei campi obbligatori nella sezione Contatti.</p>
+        <div class="status status--ko" id="koBox" role="alert" hidden>
+          <p class="sub" style="margin-bottom:12px">L'invio non è riuscito. Le risposte sono ancora qui: riprovate tra poco, oppure mandatemele per email con il pulsante qui sotto.</p>
+          <a class="btn" id="mailFallback" href="mailto:alessio.lazzarini99@gmail.com">Invia per email</a>
+        </div>
+        <p class="note">I dati servono solo a organizzare il vostro matrimonio e non vengono condivisi.</p>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('questionario');
+      var okBox = document.getElementById('okBox');
+      var koBox = document.getElementById('koBox');
+      var errGen = document.getElementById('err-generale');
+      var btn = document.getElementById('invia');
+      var BOZZA = 'questionario-sposi-bozza';
+      var RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      function fatto() {
+        form.hidden = true; okBox.hidden = false; okBox.focus();
+        try { localStorage.removeItem(BOZZA); } catch (e) {}
+      }
+
+      // Ritorno dall'invio senza JavaScript
+      var q = new URLSearchParams(location.search);
+      if (q.get('inviato') === '1') { fatto(); return; }
+      if (q.get('errore')) koBox.hidden = false;
+
+      // Bozza salvata su questo dispositivo
+      function salva() {
+        var d = {};
+        new FormData(form).forEach(function (v, k) { if (k !== 'sito_web') d[k] = v; });
+        try { localStorage.setItem(BOZZA, JSON.stringify(d)); } catch (e) {}
+      }
+      try {
+        var b = JSON.parse(localStorage.getItem(BOZZA) || 'null');
+        if (b) Object.keys(b).forEach(function (k) {
+          var els = form.elements[k];
+          if (!els) return;
+          if (els.length && els[0] && els[0].type === 'radio') { Array.prototype.forEach.call(els, function (r) { r.checked = r.value === b[k]; }); }
+          else if (els.type !== 'radio') els.value = b[k];
+        });
+      } catch (e) {}
+      form.addEventListener('input', salva);
+      form.addEventListener('change', salva);
+
+      function segna(id, male) {
+        var el = document.getElementById(id), err = document.getElementById('err-' + id);
+        el.setAttribute('aria-invalid', male ? 'true' : 'false');
+        err.hidden = !male;
+        return male;
+      }
+      function controlla() {
+        var a = segna('nomi', !form.nomi.value.trim());
+        var b = segna('data', !form.data.value);
+        var c = segna('email', !RE_EMAIL.test(form.email.value.trim()));
+        errGen.hidden = !(a || b || c);
+        if (a) form.nomi.focus(); else if (b) form.data.focus(); else if (c) form.email.focus();
+        return !(a || b || c);
+      }
+      ['nomi', 'data', 'email'].forEach(function (id) {
+        form[id].addEventListener('blur', function () { if (form[id].getAttribute('aria-invalid') === 'true') controlla(); });
+      });
+
+      function testoPerEmail() {
+        var righe = [];
+        form.querySelectorAll('fieldset.q-section').forEach(function (fs) {
+          righe.push('', fs.querySelector('legend').textContent.toUpperCase());
+          fs.querySelectorAll('.field').forEach(function (f) {
+            var c = f.querySelector('input,textarea');
+            righe.push(f.querySelector('label').textContent.replace(' *', '') + ': ' + (c.value.trim() || '—'));
+          });
+          fs.querySelectorAll('fieldset.choice').forEach(function (ch) {
+            var s = ch.querySelector('input:checked');
+            righe.push(ch.querySelector('legend').textContent + ' ' + (s ? s.value : '—'));
+          });
+        });
+        return righe.join('\n');
+      }
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        koBox.hidden = true;
+        if (!controlla()) return;
+        var dati = {};
+        new FormData(form).forEach(function (v, k) { dati[k] = v; });
+        btn.disabled = true; btn.textContent = 'Invio in corso…';
+        fetch('/api/questionario', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
+          .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { return { status: r.status, j: j }; }); })
+          .then(function (res) {
+            if (res.j.ok) { fatto(); return; }
+            if (res.status === 400 && res.j.errors) {
+              ['nomi', 'data', 'email'].forEach(function (id) { segna(id, !!res.j.errors[id]); });
+              errGen.textContent = 'Controllate i campi segnalati.'; errGen.hidden = false;
+              return;
+            }
+            throw new Error('invio');
+          })
+          .catch(function () {
+            var soggetto = 'Questionario matrimonio – ' + form.nomi.value.trim() + ' – ' + form.data.value;
+            document.getElementById('mailFallback').href = 'mailto:alessio.lazzarini99@gmail.com?subject=' + encodeURIComponent(soggetto) + '&body=' + encodeURIComponent(testoPerEmail());
+            koBox.hidden = false;
+          })
+          .then(function () { btn.disabled = false; btn.textContent = 'Invia il questionario'; });
+      });
+    })();
+  </script>
+</body>
+</html>

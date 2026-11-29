@@ -53,3 +53,7 @@ assets/web/workflow-apps.mp4
 assets/logo gardatrentino.png
 assets/logo bike festival.png
 assets/logo kumbe.png
+
+# Codice del Worker: non è un file da pubblicare
+src
+src/**
