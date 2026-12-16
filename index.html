@@ -299,18 +299,6 @@
       letter-spacing: 0.18em; color: rgba(255,255,255,0.18);
       text-transform: uppercase; transform: rotate(90deg); margin-top: 6px;
     }
-    .rec-indicator {
-      position: absolute; top: 80px; right: 48px; z-index: 2;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .rec-dot {
-      width: 5px; height: 5px; border-radius: 50%;
-      background: #c0392b; animation: blink 1.4s ease-in-out infinite;
-    }
-    .rec-label {
-      font-size: 10px; font-weight: 300;
-      letter-spacing: 0.14em; color: rgba(255,255,255,0.25);
-    }
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.15} }
 
     /* ── 02 SERVIZI ── */
@@ -373,6 +361,10 @@
       padding: 0 48px;
       display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
     }
+    /* card + riga «cliente · lavoro · anno» */
+    .collab-item { display: flex; flex-direction: column; min-width: 0; }
+    .collab-item .insta-card { flex: 1; }
+    .collab-meta { padding: 10px 2px 12px; font-size: 11px; font-weight: 400; line-height: 1.5; color: rgba(255,255,255,0.6); }
     .insta-card {
       border: 0.5px solid rgba(255,255,255,0.1);
       border-radius: 4px; overflow: hidden; background: #111;
@@ -624,7 +616,8 @@
       border: 0.5px solid rgba(255,255,255,0.08);
       box-shadow: 0 0 40px rgba(0,0,0,0.5);
     }
-    .wf-hero-video-wrap video {
+    .wf-hero-video-wrap video,
+    .wf-hero-video-wrap img {
       position: absolute; inset: 0;
       width: 100%; height: 100%;
       object-fit: cover; display: block;
@@ -653,20 +646,10 @@
       align-items: flex-start;
     }
     /* Badge brand colors */
-    .wf-tag-premiere {
-      background: rgba(153,153,255,0.12) !important;
-      color: #9999FF !important;
-      border: 0.5px solid rgba(153,153,255,0.3) !important;
-    }
     .wf-tag-davinci {
       background: rgba(255,107,53,0.12) !important;
       color: #FF6B35 !important;
       border: 0.5px solid rgba(255,107,53,0.3) !important;
-    }
-    .wf-tag-ae {
-      background: rgba(210,145,255,0.12) !important;
-      color: #D291FF !important;
-      border: 0.5px solid rgba(210,145,255,0.3) !important;
     }
     .wf-tag-lr {
       background: rgba(49,168,255,0.12) !important;
@@ -683,9 +666,7 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       cursor: default;
     }
-    .wf-tag-premiere:hover { transform: scale(1.05); box-shadow: 0 0 12px rgba(153,153,255,0.4); }
     .wf-tag-davinci:hover  { transform: scale(1.05); box-shadow: 0 0 12px rgba(255,107,53,0.4); }
-    .wf-tag-ae:hover       { transform: scale(1.05); box-shadow: 0 0 12px rgba(210,145,255,0.4); }
     .wf-tag-lr:hover       { transform: scale(1.05); box-shadow: 0 0 12px rgba(49,168,255,0.4); }
     .wf-tag-ps:hover       { transform: scale(1.05); box-shadow: 0 0 12px rgba(49,168,255,0.4); }
     /* Glow wrap — bordi laterali animati */
@@ -1299,9 +1280,12 @@
       margin-bottom: 48px;
     }
     .pf-grid {
-      display: grid; grid-template-columns: repeat(3,1fr);
+      display: grid; grid-template-columns: repeat(6,1fr);
       gap: 12px; text-align: left;
     }
+    /* 5 card: tre sopra, due sotto */
+    .pf-card { grid-column: span 2; }
+    .pf-card:nth-child(n+4) { grid-column: span 3; }
     .pf-card {
       border: 0.5px solid rgba(255,255,255,0.08);
       border-radius: 4px; overflow: hidden;
@@ -1316,9 +1300,6 @@
       border-color: rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.04);
       transform: translateY(-4px);
-    }
-    .pf-card.pf-disabled {
-      opacity: 0.5; cursor: default; pointer-events: none;
     }
     .pf-icon { width: 32px; height: 32px; display: block; flex-shrink: 0; }
     .pf-card-title {
@@ -1354,6 +1335,8 @@
     @media (max-width: 768px) {
       #portfolio-teaser { padding: 60px 20px; }
       .pf-grid { grid-template-columns: repeat(2,1fr); }
+      .pf-card, .pf-card:nth-child(n+4) { grid-column: span 1; }
+      .pf-card:nth-child(5) { grid-column: span 2; }
     }
 
     /* ── 09 CTA ── */
@@ -1406,7 +1389,7 @@
     .form-input.error, .form-textarea.error {
       border-color: rgba(255,100,100,0.4);
     }
-    .contact-right { padding: 72px 48px; display: flex; flex-direction: column; justify-content: space-between; }
+    .contact-right { padding: 72px 48px; display: flex; flex-direction: column; justify-content: flex-start; }
     .contact-info-block { display: flex; flex-direction: column; }
     .contact-info-item { display: flex; align-items: flex-start; justify-content: space-between; padding: 14px 0; border-bottom: 0.5px solid rgba(255,255,255,0.05); }
     .contact-info-item:last-child { border-bottom: none; }
@@ -1459,12 +1442,12 @@
       line-height: 1.6; letter-spacing: -0.01em;
     }
     .bio-row {
-      display: flex; justify-content: space-between;
+      display: flex; justify-content: space-between; gap: 24px;
       border-top: 0.5px solid rgba(255,255,255,0.06);
       padding: 14px 0;
     }
     .bio-row-label { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.6); }
-    .bio-row-value { font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.6); }
+    .bio-row-value { font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.6); text-align: right; }
     .bio-counters {
       display: flex; gap: 32px;
       border-top: 0.5px solid rgba(255,255,255,0.08);
@@ -1958,8 +1941,6 @@
       .hero-eyebrow { font-size: 9px; text-align: center; }
       .hero-role { margin-bottom: 28px; gap: 8px; justify-content: center; }
       .role-item { font-size: 12px; }
-      /* a sinistra, all'altezza del pulsante menu (in alto a destra) */
-      .rec-indicator { top: 32px; left: 20px; right: auto; }
       .scroll-hint { display: none; }
       .hero-bottom { justify-content: flex-start; }
 
@@ -2163,11 +2144,6 @@
       will-change: transform;
     }
     .carousel-slide { min-width: 100%; -webkit-flex-shrink: 0; flex-shrink: 0; }
-    .carousel-empty-slide { background: #0d0d0d; }
-    .carousel-empty-label {
-      font-size: 9px; font-weight: 300; letter-spacing: 0.16em;
-      color: rgba(255,255,255,0.12); text-transform: uppercase; text-align: center;
-    }
     .carousel-btn {
       position: absolute; top: 50%; transform: translateY(-50%);
       width: 28px; height: 28px; z-index: 5;
@@ -2181,7 +2157,7 @@
     .carousel-btn.carousel-hidden { opacity: 0; pointer-events: none; }
     .carousel-prev { left: 8px; }
     .carousel-next { right: 8px; }
-    .carousel-dots-row { display: flex; justify-content: center; gap: 4px; padding: 8px 0 2px; }
+    .carousel-dots-row { display: flex; justify-content: center; gap: 4px; padding: 8px 0 2px; min-height: 14px; }
     .carousel-dot {
       width: 4px; height: 4px; border-radius: 50%;
       background: rgba(255,255,255,0.2); cursor: pointer;
@@ -2901,8 +2877,8 @@
       display: flex; gap: 8px; margin-top: 16px;
     }
     .siri-btn {
-      flex: 1; padding: 8px 0;
-      border-radius: 20px; border: none;
+      flex: 1; padding: 8px 0; min-height: 44px;
+      border-radius: 22px; border: none;
       font-family: 'Inter', sans-serif;
       font-size: 12px; font-weight: 400;
       cursor: pointer; text-align: center;
@@ -3028,14 +3004,13 @@
 
   <style id="aree-tocco">
     /* Aree di tocco di almeno 44×44 px: un ::before trasparente allarga la zona cliccabile senza cambiare l'aspetto */
-    .hero-cta, .insta-svg-btn, .lapponia-link, .pkg-cta, .pkg-note-link, .sw-card-link, .siri-btn, .cta-btn-primary, .cta-btn-secondary, .social-link, .info-value a { position: relative; }
+    .hero-cta, .insta-svg-btn, .lapponia-link, .pkg-cta, .pkg-note-link, .sw-card-link, .cta-btn-primary, .cta-btn-secondary, .social-link, .info-value a { position: relative; }
     .hero-cta::before,
     .insta-svg-btn::before,
     .lapponia-link::before,
     .pkg-cta::before,
     .pkg-note-link::before,
     .sw-card-link::before,
-    .siri-btn::before,
     .cta-btn-primary::before,
     .cta-btn-secondary::before,
     .social-link::before,
@@ -3129,10 +3104,6 @@
     </picture>
     <div class="hero-overlay"></div>
     <div class="hero-nav-spacer"></div>
-    <div class="rec-indicator">
-      <div class="rec-dot"></div>
-      <div class="rec-label">RECORDING NOW</div>
-    </div>
     <div class="hero-content">
       <div class="hero-eyebrow">Based in Italy — available Trentino and surrounding areas</div>
       <h1 class="hero-name">Alessio Lazzarini</h1>
@@ -3149,8 +3120,8 @@
       </div>
       <div class="hero-counters" id="heroCounters">
         <div class="hero-counter-item">
-          <div class="hero-counter-num" data-target="6" data-suffix="+">6+</div>
-          <div class="hero-counter-label">Matrimoni 2025</div>
+          <div class="hero-counter-num" data-target="8" data-suffix="">8</div>
+          <div class="hero-counter-label">Matrimoni 2026</div>
         </div>
         <div class="hero-counter-item">
           <div class="hero-counter-num" data-target="30" data-suffix="+">30+</div>
@@ -3169,19 +3140,19 @@
   <section id="bio">
     <div class="bio-left" id="bioLeft">
       <div class="bio-eyebrow">Chi sono</div>
-      <div class="bio-text">Mi chiamo Alessio, ho 26 anni e sono fotografo, videomaker e operatore drone certificato ENAC nel Triveneto. Trasformo momenti in immagini che durano — dal drone alla sala montaggio, ogni progetto è fatto con cura e una visione cinematografica.</div>
+      <div class="bio-text">Mi chiamo Alessio, ho 27 anni e sono fotografo, videomaker e operatore drone certificato ENAC nel Triveneto. Trasformo momenti in immagini che durano — dal drone alla sala montaggio, ogni progetto è fatto con cura e una visione cinematografica.</div>
       <div class="bio-counters" id="bioCounters">
         <div class="bio-counter">
-          <span class="bio-counter-num" data-target="5" data-suffix="+">5+</span>
-          <span class="bio-counter-label">Anni di esperienza</span>
+          <span class="bio-counter-num">2024</span>
+          <span class="bio-counter-label">Partita IVA</span>
         </div>
         <div class="bio-counter">
           <span class="bio-counter-num" data-target="30" data-suffix="+">30+</span>
           <span class="bio-counter-label">Progetti realizzati</span>
         </div>
         <div class="bio-counter">
-          <span class="bio-counter-num" data-target="6" data-suffix="">6</span>
-          <span class="bio-counter-label">Matrimoni 2025</span>
+          <span class="bio-counter-num" data-target="8" data-suffix="">8</span>
+          <span class="bio-counter-label">Matrimoni 2026</span>
         </div>
       </div>
       <script>document.querySelectorAll("#bioCounters [data-target]").forEach(function(e){e.textContent="0"+(e.getAttribute("data-suffix")||"")});</script>
@@ -3189,7 +3160,7 @@
     <div class="bio-right" id="bioRight">
       <div class="bio-row">
         <span class="bio-row-label">Esperienza</span>
-        <span class="bio-row-value">Dal 2020</span>
+        <span class="bio-row-value">Partita IVA dal 2024, a tempo pieno da luglio 2026</span>
       </div>
       <div class="bio-row">
         <span class="bio-row-label">Certificazione</span>
@@ -3764,7 +3735,8 @@
     </div>
     <div class="collab-grid">
 
-      <!-- CARD 1: gardatrentino — carosello 3 slide (1 popolato + 2 vuoti) -->
+      <!-- CARD 1: gardatrentino — 3 video -->
+      <div class="collab-item">
       <div class="insta-card" data-carousel>
         <div class="insta-topbar">
           <div class="insta-avatar"><img loading="lazy" src="assets/loghi%20ig/logo%20garda%20trentino.jpg" alt="Garda Trentino"></div>
@@ -3828,9 +3800,12 @@
           <div class="insta-date">2 giorni fa</div>
         </div>
       </div>
+      <div class="collab-meta">Garda Trentino · riprese aeree · anno da confermare</div>
+      </div>
 
-      <!-- CARD 2: bikefestival_riva — carosello 3 slide (1 popolato + 2 vuoti) -->
-      <div class="insta-card" data-carousel>
+      <!-- CARD 2: bikefestivalriva — 1 foto -->
+      <div class="collab-item">
+      <div class="insta-card">
         <div class="insta-topbar">
           <div class="insta-avatar"><img loading="lazy" src="assets/loghi%20ig/logo%20bike%20festival.png" alt="Bike Festival Riva"></div>
           <div>
@@ -3840,7 +3815,6 @@
             </div>
             <div class="insta-location">Riva del Garda — Bike Festival</div>
           </div>
-          <div class="carousel-counter-badge">1/3</div>
           <div class="insta-dots"><div class="insta-dot"></div><div class="insta-dot"></div><div class="insta-dot"></div></div>
         </div>
         <div class="insta-media carousel-host">
@@ -3849,15 +3823,7 @@
             <div class="carousel-slide">
               <img loading="lazy" src="assets/web/bike-festival-2400.jpg" srcset="assets/web/bike-festival-1200.jpg 1200w, assets/web/bike-festival-2400.jpg 2400w" sizes="100vw" alt="Bike Festival Riva">
             </div>
-            <!-- Slide 2 — slot vuoto per foto future -->
-            <div class="carousel-slide carousel-empty-slide">
-              <span class="carousel-empty-label">Prossimamente</span>
-            </div>
-            <!-- Slide 3 — slot vuoto per foto future -->
-            <div class="carousel-slide carousel-empty-slide"></div>
           </div>
-          <button class="carousel-btn carousel-prev" aria-label="Precedente">‹</button>
-          <button class="carousel-btn carousel-next" aria-label="Successivo">›</button>
         </div>
         <div class="carousel-dots-row"></div>
         <div class="insta-actions-row">
@@ -3882,9 +3848,12 @@
           <div class="insta-date">1 settimana fa</div>
         </div>
       </div>
+      <div class="collab-meta">Bike Festival Riva · foto dell'evento · anno da confermare</div>
+      </div>
 
-      <!-- CARD 3: comanoauto — carosello 3 slide (1 popolato + 2 vuoti) -->
-      <div class="insta-card" data-carousel>
+      <!-- CARD 3: comanoauto — 1 video -->
+      <div class="collab-item">
+      <div class="insta-card">
         <div class="insta-topbar">
           <div class="insta-avatar"><img loading="lazy" src="assets/loghi%20ig/logo%20comano%20auto.png" alt="Comano Auto"></div>
           <div>
@@ -3894,7 +3863,6 @@
             </div>
             <div class="insta-location">Comano Terme, Trentino</div>
           </div>
-          <div class="carousel-counter-badge">1/3</div>
           <div class="insta-dots"><div class="insta-dot"></div><div class="insta-dot"></div><div class="insta-dot"></div></div>
         </div>
         <div class="insta-media carousel-host">
@@ -3906,15 +3874,7 @@
                 <source src="assets/web/comano-auto-720.mp4" type="video/mp4">
               </video>
             </div>
-            <!-- Slide 2 — slot vuoto per video future -->
-            <div class="carousel-slide carousel-empty-slide">
-              <span class="carousel-empty-label">Prossimamente</span>
-            </div>
-            <!-- Slide 3 — slot vuoto per video future -->
-            <div class="carousel-slide carousel-empty-slide"></div>
           </div>
-          <button class="carousel-btn carousel-prev" aria-label="Precedente">‹</button>
-          <button class="carousel-btn carousel-next" aria-label="Successivo">›</button>
         </div>
         <div class="carousel-dots-row"></div>
         <div class="insta-actions-row">
@@ -3939,8 +3899,11 @@
           <div class="insta-date">3 settimane fa</div>
         </div>
       </div>
+      <div class="collab-meta">Comano Auto · reel · 2026</div>
+      </div>
 
-      <!-- CARD 4: nordiccamper.se — carosello 3 slide (2 video + 1 "Prossimamente") -->
+      <!-- CARD 4: nordiccamper.se — 2 video -->
+      <div class="collab-item">
       <div class="insta-card" data-carousel>
         <div class="insta-topbar">
           <div class="insta-avatar"><img loading="lazy" src="assets/loghi%20ig/logo%20nordic%20camper.jpg" alt="Nordic Camper"></div>
@@ -3951,7 +3914,7 @@
             </div>
             <div class="insta-location">Lapponia, Svezia</div>
           </div>
-          <div class="carousel-counter-badge">1/3</div>
+          <div class="carousel-counter-badge">1/2</div>
           <div class="insta-dots"><div class="insta-dot"></div><div class="insta-dot"></div><div class="insta-dot"></div></div>
         </div>
         <div class="insta-media carousel-host">
@@ -3969,10 +3932,6 @@
                 <source src="assets/web/lapponia-2-540.mp4" type="video/mp4" media="(max-width: 768px)">
                 <source src="assets/web/lapponia-2-720.mp4" type="video/mp4">
               </video>
-            </div>
-            <!-- Slide 3 — slot "Prossimamente" per contenuto futuro -->
-            <div class="carousel-slide carousel-empty-slide" style="background:#06090e;">
-              <span class="carousel-empty-label">Prossimamente</span>
             </div>
           </div>
           <button class="carousel-btn carousel-prev" aria-label="Precedente">‹</button>
@@ -4001,6 +3960,8 @@
           <div class="insta-date">1 mese fa</div>
         </div>
         <div class="insta-collab-note">Collaborazione — contenuti in cambio di servizi</div>
+      </div>
+      <div class="collab-meta">Nordic Camper · documentario di viaggio · anno da confermare</div>
       </div>
 
     </div>
@@ -4349,21 +4310,17 @@
     <!-- Hero video -->
     <div class="wf-video-hero">
       <div class="wf-hero-side wf-hero-left">
-        <span class="wf-hero-rotated-label">Motion graphics — After Effects</span>
+        <span class="wf-hero-rotated-label">Motion graphics — Fusion</span>
       </div>
       <div class="wf-hero-glow-wrap">
         <div class="wf-hero-video-wrap">
-          <video loop muted playsinline data-silent preload="none" data-poster="assets/web/workflow-apps-poster.webp">
-            <source src="assets/web/workflow-apps-540.mp4" type="video/mp4" media="(max-width: 768px)">
-            <source src="assets/web/workflow-apps-1080.mp4" type="video/mp4">
-          </video>
+          <!-- Il video workflow-apps mostra le icone di Premiere e After Effects: al suo posto il poster, finché non viene rifatto -->
+          <img loading="lazy" src="assets/web/workflow-apps-poster.webp" width="1280" height="720" alt="">
         </div>
       </div>
       <div class="wf-hero-side wf-hero-right">
         <div class="wf-hero-badges">
-          <span class="wf-tool-tag wf-tag-premiere">Premiere Pro</span>
           <span class="wf-tool-tag wf-tag-davinci">DaVinci Resolve</span>
-          <span class="wf-tool-tag wf-tag-ae">After Effects</span>
           <span class="wf-tool-tag wf-tag-lr">Lightroom</span>
           <span class="wf-tool-tag wf-tag-ps">Photoshop</span>
         </div>
@@ -4415,7 +4372,7 @@
             <h2 class="wf-step-title">Editing<br><em>video</em></h2>
             <p class="wf-step-desc">Selezione delle clip, struttura narrativa e montaggio ritmico della timeline.</p>
             <div class="wf-step-tools">
-              <span class="wf-tool-tag">Premiere Pro</span>
+              <span class="wf-tool-tag">DaVinci Resolve</span>
             </div>
           </div>
           <div class="wf-step-node">
@@ -4423,7 +4380,7 @@
           </div>
           <div class="wf-step-visual">
             <div class="wf-logos">
-              <img loading="lazy" class="wf-logo" src="assets/adobe_premiere_pro_macos_bigsur_icon_189485.png" alt="Premiere Pro" style="filter:drop-shadow(0 0 8px rgba(153,153,255,0.4));">
+              <img loading="lazy" class="wf-logo" src="assets/davinci_resolve_macos_bigsur_icon_190261 2.png" alt="DaVinci Resolve" style="filter:drop-shadow(0 0 8px rgba(255,107,53,0.4));">
             </div>
             <div class="wf-vis">
               <div class="wf-vis-timeline">
@@ -4497,9 +4454,9 @@
           <div class="wf-step-content">
             <span class="wf-step-category">04 — Motion Graphics</span>
             <h2 class="wf-step-title">Animazioni<br>e <em>titoli</em></h2>
-            <p class="wf-step-desc">Grafiche animate, titoli e compositing per aggiungere dinamismo al progetto finale.</p>
+            <p class="wf-step-desc">Grafiche animate e titoli in Fusion, dentro Resolve.</p>
             <div class="wf-step-tools">
-              <span class="wf-tool-tag">After Effects</span>
+              <span class="wf-tool-tag">DaVinci Resolve / Fusion</span>
             </div>
           </div>
           <div class="wf-step-node">
@@ -4507,7 +4464,7 @@
           </div>
           <div class="wf-step-visual">
             <div class="wf-logos">
-              <img loading="lazy" class="wf-logo" src="assets/adobe_after_effects_macos_bigsur_icon_190464.png" alt="After Effects" style="filter:drop-shadow(0 0 8px rgba(210,145,255,0.4));">
+              <img loading="lazy" class="wf-logo" src="assets/davinci_resolve_macos_bigsur_icon_190261 2.png" alt="DaVinci Resolve" style="filter:drop-shadow(0 0 8px rgba(255,107,53,0.4));">
             </div>
             <div class="wf-vis">
               <div class="wf-vis-motion">
@@ -5220,17 +5177,6 @@
         <div class="pf-card-arrow">Esplora →</div>
       </a>
 
-      <!-- Card 6 — Reel aziende (coming soon) -->
-      <div class="pf-card pf-disabled reveal" style="--reveal-delay:500ms">
-        <svg class="pf-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="16" cy="16" r="12" stroke="rgba(200,200,200,0.3)" stroke-width="1.5"/>
-          <path d="M13 11 L23 16 L13 21 Z" stroke="rgba(200,200,200,0.3)" stroke-width="1.5" stroke-linejoin="round"/>
-        </svg>
-        <div class="pf-card-title">Reel per aziende</div>
-        <div class="pf-card-desc">Contenuti social per brand e attività locali — coming soon</div>
-        <div class="pf-card-arrow">Prossimamente</div>
-      </div>
-
     </div><!-- /.pf-grid -->
 
     <div class="pf-cta-wrap reveal" style="--reveal-delay:600ms">
@@ -5305,12 +5251,6 @@
           <a href="https://instagram.com/alessiolazzariniph" class="social-link" target="_blank" rel="noopener noreferrer">
             <div class="social-name">Instagram</div><div class="social-handle">@alessiolazzariniph</div><div class="social-arrow">→</div>
           </a>
-          <div class="social-link" style="opacity:0.3;cursor:default;pointer-events:none;">
-            <div class="social-name">YouTube</div><div class="social-handle">prossimamente</div>
-          </div>
-          <div class="social-link" style="opacity:0.3;cursor:default;pointer-events:none;">
-            <div class="social-name">LinkedIn</div><div class="social-handle">coming soon</div>
-          </div>
         </div>
       </div>
     </div>
@@ -6522,7 +6462,7 @@
   (function() {
     var wrap = document.getElementById('bioCounters');
     if (!wrap) return;
-    var nums = wrap.querySelectorAll('.bio-counter-num');
+    var nums = wrap.querySelectorAll('.bio-counter-num[data-target]'); // l'anno (senza data-target) resta fermo
     var triggered = false;
 
     function countUp(el) {
