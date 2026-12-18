@@ -260,7 +260,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
   @keyframes gb{0%,5%{transform:translateY(101%)}27%,34%{transform:none}56%,100%{transform:scale(.93)}}
   @keyframes gc{0%,34%{transform:translateY(101%)}56%,63%{transform:none}85%,100%{transform:scale(.93)}}
   @keyframes gd{0%,63%{transform:translateY(101%)}85%,100%{transform:none}}
-  .scatti .parole>span,.scatti .pagina{animation:none;transition:transform .95s var(--morbida)}
+  .scatti .parole>span,.scatti .pagina{animation:none}
   .scatti .parole>span{transform:translateY(105%)}.scatti .pagina{transform:translateY(101%)}
   .scatti .parole>.qui,.scatti .pagina.qui{transform:none}
   .scatti .parole>.fatto{transform:translateY(-105%)}.scatti .pagina.fatto{transform:scale(.93)}
@@ -287,7 +287,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
     .feed>li:nth-child(4){--x:calc(-150% - 30px);--g:14deg;z-index:1}
     .feed>li{position:relative}
     @keyframes ventaglio{from{transform:translate(var(--x),40px) rotate(var(--g)) scale(.86)}to{transform:none}}
-    .feed.scatti>li{animation:none;transform:translate(var(--x),40px) rotate(var(--g)) scale(.86);transition:transform 1.05s var(--morbida)}
+    .feed.scatti>li{animation:none;transform:translate(var(--x),40px) rotate(var(--g)) scale(.86)}
     .feed.aperto>li{transform:none}
   }
 

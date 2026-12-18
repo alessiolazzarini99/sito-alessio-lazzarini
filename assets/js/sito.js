@@ -82,10 +82,8 @@
     v.addEventListener('volumechange', function () { b.setAttribute('aria-pressed', String(!v.muted)); });
     b.addEventListener('click', function () {
       if (!v.muted) { v.muted = true; return; }
-      // sul telefono la versione leggera è senza traccia audio: si passa a quella a 720, dallo stesso punto
+      // sul telefono la versione leggera è senza traccia audio: si passa a quella a 720, che parte dall'inizio
       if (/-540\.mp4$/.test(v.currentSrc) || (!v.currentSrc && matchMedia('(max-width: 768px)').matches)) {
-        var t = v.currentTime;
-        v.addEventListener('loadedmetadata', function () { v.currentTime = t; }, { once: true });
         v.src = v.dataset.audio; v.load();
       }
       v.muted = false; v.play().catch(function () {});
@@ -107,25 +105,40 @@
     if (conta) ul.addEventListener('scroll', function () { conta.textContent = (ora() + 1) + ' di ' + n; }, { passive: true });
   });
 
-  // Passaggi a soglia: lo scroll decide quale pannello, il movimento lo fa una transizione ease-in-out (uguale con rotella, trackpad e dito)
+  // Passaggi a soglia: lo scroll decide quale pannello, il movimento dura sempre uguale e parte e arriva piano (stessa cosa con rotella, trackpad e dito)
   var ra = document.querySelector('.racconto'), feed = document.querySelector('.feed');
   if (ra && getComputedStyle(ra.querySelector('.palco')).position !== 'sticky') ra = null;
   if (feed && (fermo || !window.CSS || !CSS.supports('(animation-timeline:view()) and (animation-range:entry)'))) feed = null;
   if (ra || feed) {
     var gruppi = ra ? [ra.querySelectorAll('.parole>span'), ra.querySelectorAll('.pagina')] : [], era = -1, attesa = false;
     var soglie = [0.16, 0.45, 0.74];
+    // Non una transizione CSS: in Safari l'ultimo istante può mostrare per un fotogramma la posizione di partenza
+    var muovi = function (els, cambia, durata) {
+      var da = els.map(function (el) { return getComputedStyle(el).transform; });
+      els.forEach(function (el) { if (el.mossa) { el.mossa.cancel(); el.mossa = null; } });
+      cambia();
+      els.forEach(function (el, i) {
+        var a = getComputedStyle(el).transform;
+        if (!pronti || a === da[i] || !el.animate) return;
+        var m = el.mossa = el.animate([{ transform: da[i] }, { transform: a }], { duration: durata, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
+        m.onfinish = function () { m.cancel(); if (el.mossa === m) el.mossa = null; };
+      });
+    };
+    var pronti = false, tutti = [].concat.apply([], gruppi.map(function (g) { return Array.from(g); })), card = feed ? Array.from(feed.children) : [];
     var passi = function () {
       attesa = false;
       if (ra) {
         var r = ra.getBoundingClientRect(), q = -r.top / (r.height - innerHeight), n = soglie.filter(function (s) { return q >= s; }).length;
-        if (n !== era) { era = n; gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('fatto', i < n); }); }); }
+        if (n !== era) { era = n; muovi(tutti, function () { gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('fatto', i < n); }); }); }, 950); }
       }
       if (feed) {
         var su = feed.getBoundingClientRect().top / innerHeight;
-        if (su < 0.66) feed.classList.add('aperto'); else if (su > 1) feed.classList.remove('aperto');
+        var apri = su < 0.66 ? true : su > 1 ? false : feed.classList.contains('aperto');
+        if (apri !== feed.classList.contains('aperto')) muovi(card, function () { feed.classList.toggle('aperto', apri); }, 1050);
       }
     };
     passi(); if (ra) ra.classList.add('scatti'); if (feed) feed.classList.add('scatti');
+    pronti = true;
     var chiedi = function () { if (!attesa) { attesa = true; requestAnimationFrame(passi); } };
     addEventListener('scroll', chiedi, { passive: true }); addEventListener('resize', chiedi);
   }
