@@ -1,0 +1,95 @@
+/* Banner di consenso, pannello delle preferenze, riquadro dei film esterni e link legali nel footer. */
+.cns{
+  --cns-acc:#c8872e;--cns-testo:#f5f5f7;--cns-testo2:#c4c4c8;--cns-riga:rgba(255,255,255,.14);
+  position:fixed;z-index:99990;left:24px;bottom:24px;width:calc(100vw - 48px);max-width:420px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);
+  overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:22px;
+  color:var(--cns-testo);background:rgba(24,24,26,.92);border:1px solid var(--cns-riga);border-radius:20px;
+  font:400 15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-align:left;
+  -webkit-font-smoothing:antialiased;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .cns{background:rgba(24,24,26,.8);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
+}
+.cns *,.cns *::before,.cns *::after{box-sizing:border-box}
+.cns h2,.cns p{margin:0;padding:0}
+.cns .cns-titolo{padding-right:44px;font-size:21px;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:var(--cns-testo);outline:0}
+.cns .cns-testo{margin-top:10px;color:var(--cns-testo2)}
+.cns a{color:var(--cns-testo);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--cns-acc)}
+.cns button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cns :focus-visible{outline:2px solid var(--cns-acc);outline-offset:3px}
+.cns-x{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}
+.cns-x::before,.cns-x::after{content:"";position:absolute;top:21px;left:14px;width:16px;height:2px;border-radius:1px;background:var(--cns-testo);transform:rotate(45deg)}
+.cns-x::after{transform:rotate(-45deg)}
+.cns-x:hover{background:rgba(255,255,255,.1)}
+
+/* Accetta e Rifiuta: stessa misura, stesso colore, stesso peso */
+.cns-azioni{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cns-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:8px 12px;border-radius:23px;line-height:1.2;text-align:center}
+.cns .cns-btn{font-weight:600}
+.cns-btn small{font-size:13px;font-weight:400;line-height:1.25}
+.cns-pieno{border:1px solid var(--cns-testo);background:var(--cns-testo);color:#0a0a0a}
+.cns-pieno:hover{background:#fff}
+.cns-vuoto{grid-column:1/-1;border:1px solid rgba(255,255,255,.34);background:none;color:var(--cns-testo)}
+.cns-vuoto:hover{border-color:var(--cns-testo)}
+.cns-salva{width:100%;margin-top:18px}
+
+/* Pannello */
+.cns-righe{margin-top:16px;border-top:1px solid var(--cns-riga)}
+.cns-riga{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--cns-riga)}
+.cns-corpo{flex:1;min-width:0}
+.cns-corpo strong{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.cns-corpo p{margin-top:3px;font-size:14px;line-height:1.4;color:var(--cns-testo2)}
+.cns-sw{position:relative;flex:none;width:52px;height:44px;padding:0;border:0;background:none}
+.cns-sw::before{content:"";position:absolute;inset:7px 0;border-radius:15px;background:#6b6b70;transition:background-color .2s}
+.cns-sw::after{content:"";position:absolute;top:10px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.cns-sw[aria-checked=true]::before{background:var(--cns-acc)}
+.cns-sw[aria-checked=true]::after{transform:translateX(22px)}
+.cns .cns-lucchetto{cursor:default}
+.cns-lucchetto::after{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round'%3E%3Crect x='7' y='11' width='10' height='7' rx='1.5' fill='%230a0a0a'/%3E%3Cpath d='M9 11V9a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/22px no-repeat}
+
+/* Tono «tracce»: ogni categoria è una traccia della timeline */
+.cns-tracce .cns-righe{display:grid;gap:6px;border-top:0}
+.cns-tracce .cns-riga{position:relative;gap:12px;padding:12px 12px 12px 0;border:0;border-radius:8px;background:rgba(255,255,255,.04);overflow:hidden}
+.cns-tracce .cns-riga::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--cns-acc);opacity:0;transition:opacity .2s}
+.cns-tracce .cns-riga.accesa{background:rgba(255,255,255,.09)}
+.cns-tracce .cns-riga.accesa::before{opacity:1}
+.cns-traccia{align-self:stretch;display:grid;place-items:center;width:46px;margin:-12px 0;padding-left:3px;border-right:1px solid var(--cns-riga);background:rgba(0,0,0,.28);font-size:14px;font-weight:600;color:#a2a2a7}
+.cns-tracce .accesa .cns-traccia{color:var(--cns-testo)}
+.cns-tracce .cns-riga:not(.accesa) strong{color:var(--cns-testo2)}
+.cns-tracce .cns-riga:not(.accesa) p{color:#a9a9ae}
+
+/* Tono «ciak»: una linea sottile a strisce, come la stecca di una claquette */
+.cns-ciak::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:repeating-linear-gradient(115deg,#f5f5f7 0 14px,#57575b 14px 28px)}
+.cns-ciak{padding-top:27px}
+
+@media (max-width:768px){
+  .cns{left:0;right:0;bottom:0;width:auto;max-width:none;max-height:88vh;max-height:88dvh;border-width:1px 0 0;border-radius:20px 20px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom))}
+  .cns-ciak{padding-top:25px}
+  .consenso-aperto .wa-btn{visibility:hidden}
+  /* in home i pulsanti fissi (audio e WhatsApp) non coprono i link del footer */
+  body:has(>.wa-btn) footer{padding-bottom:104px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .cns{animation:cns-entra .4s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes cns-entra{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.cns *,.cns *::before,.cns *::after{transition:none!important}}
+/* L'avviso audio e il suo pulsante aspettano che il banner sia chiuso: stanno nello stesso angolo */
+.consenso-aperto #audio-notice,.consenso-aperto #audio-toggle{display:none!important}
+
+/* Film ospitati su Vidflow: prima il poster, il player solo al clic o col consenso */
+.film-esterno{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#111;color:#f5f5f7}
+.film-esterno>img,.film-esterno>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.film-esterno>img{opacity:.5}
+.film-scelta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+.film-titolo{font-size:clamp(17px,2.2vw,26px);font-weight:400;line-height:1.25}
+.film-avvia{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 24px;border:0;border-radius:24px;background:#c8872e;color:#0a0a0a;font:500 16px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.film-avvia::before{content:"";border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor}
+.film-avvia:hover{background:#d8983f}
+.film-avvia:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.film-nota{max-width:34em;font-size:13px;line-height:1.4;color:#e2e2e5}
+
+/* Link legali nel footer */
+.footer-legale{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:20px}
+.footer-legale a,.footer-legale button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:rgba(255,255,255,.7);font:400 12px/1.3 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.footer-legale a:hover,.footer-legale button:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}

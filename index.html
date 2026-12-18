@@ -68,11 +68,13 @@
 }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha512-onMTRKJBKz8M1TnqqDuGBlowlH0ohFzMXYRNebz+yOcc5TQr/zAKsthzhuv0hiyUKEiQEQXEynnXCvNTOk50dg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- Inter in locale: un solo file variabile per tutti i pesi -->
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 300 500; font-display: swap; src: url('assets/fonts/inter-latin.woff2') format('woff2'); }
+  </style>
+  <script src="assets/js/vendor/gsap-3.12.5.min.js"></script>
+  <script src="assets/js/vendor/ScrollTrigger-3.12.5.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: hidden; }
@@ -3052,6 +3054,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/menu.css">
+  <link rel="stylesheet" href="assets/css/consenso.css">
   <style id="grain-style">
 #grain-overlay {
   position: fixed;
@@ -4113,11 +4116,12 @@
     <div class="wedding-player-wrap reveal">
       <div class="wedding-player-label">Trailer cinematografico</div>
       <div class="wedding-player-embed">
-        <div style="position:relative;padding:0 0 56.25% 0;height:0;">
-          <iframe style="position:absolute;top:0;left:0;width:100%;height:100%;"
-            src="https://galleries.vidflow.co/videos/43d75bda" loading="lazy" title="Trailer di matrimonio su Vidflow"
-            frameborder="0" allowfullscreen webkitallowfullscreen mozallowfullscreen>
-          </iframe>
+        <div class="film-esterno" data-film="https://galleries.vidflow.co/videos/43d75bda" data-titolo="Trailer di matrimonio su Vidflow">
+          <div class="film-scelta">
+            <div class="film-titolo">Trailer di matrimonio</div>
+            <button type="button" class="film-avvia">Guarda il film</button>
+            <div class="film-nota">Il video è ospitato su Vidflow, che può usare cookie propri.</div>
+          </div>
         </div>
       </div>
       <div class="wedding-delivery-card" id="weddingDeliveryCard">
@@ -5341,6 +5345,11 @@
       <span class="footer-brand">Alessio Lazzarini — Fotografo &amp; Videomaker</span>
     </div>
     <div class="footer-center" style="color:rgba(255,255,255,0.6);text-decoration:none;cursor:default;">P.IVA 02763540222</div>
+    <div class="footer-legale" role="group" aria-label="Privacy e cookie">
+      <a href="privacy/">Privacy</a>
+      <a href="cookie/">Cookie</a>
+      <button type="button" data-preferenze-cookie>Preferenze cookie</button>
+    </div>
     <div class="footer-right">© 2026 Developed by Alessio Lazzarini</div>
   </footer>
 
@@ -6746,5 +6755,8 @@
     })();
   </script>
   <script src="assets/menu.js"></script>
+  <!-- Statistiche: partono solo col consenso (assets/js/consenso.js) -->
+  <script type="text/plain" data-consenso="statistiche" data-cf-analytics data-src="https://static.cloudflareinsights.com/beacon.min.js"></script>
+  <script src="assets/js/consenso.js" data-cookie="cookie/"></script>
 </body>
 </html>
