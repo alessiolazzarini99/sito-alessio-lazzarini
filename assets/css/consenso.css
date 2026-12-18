@@ -6,6 +6,7 @@
   color:var(--cns-testo);background:rgba(24,24,26,.92);border:1px solid var(--cns-riga);border-radius:20px;
   font:400 15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-align:left;
   -webkit-font-smoothing:antialiased;
+  cursor:auto;   /* la home nasconde il cursore di sistema: qui si vede sempre */
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .cns{background:rgba(24,24,26,.8);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
@@ -14,7 +15,9 @@
 .cns h2,.cns p{margin:0;padding:0}
 .cns .cns-titolo{padding-right:44px;font-size:21px;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:var(--cns-testo);outline:0}
 .cns .cns-testo{margin-top:10px;color:var(--cns-testo2)}
-.cns a{color:var(--cns-testo);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--cns-acc)}
+.cns a{cursor:pointer;white-space:nowrap;color:var(--cns-testo);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--cns-acc)}
+/* il pallino bianco del cursore della home resta visibile anche sui pulsanti chiari */
+.consenso-aperto #cursor-dot{box-shadow:0 0 0 1.5px rgba(10,10,10,.6)}
 .cns button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cns :focus-visible{outline:2px solid var(--cns-acc);outline-offset:3px}
 .cns-x{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}
