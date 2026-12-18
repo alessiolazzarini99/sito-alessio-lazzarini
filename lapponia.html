@@ -24,9 +24,11 @@
   <meta name="twitter:title"       content="Lapponia, Svezia 2024 — Alessio Lazzarini" />
   <meta name="twitter:description" content="3 settimane in Lapponia svedese a −30°C. Aurora boreale, renne, drone a 120m. Progetto personale di Alessio Lazzarini — Fotografo & Videomaker." />
   <meta name="twitter:image"       content="https://www.alessiolazzarini.com/assets/web/lapponia-preview-2-1200.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <!-- Inter in locale: un solo file variabile per tutti i pesi -->
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 300 500; font-display: swap; src: url('assets/fonts/inter-latin.woff2') format('woff2'); }
+  </style>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: hidden; }
@@ -226,6 +228,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/menu.css">
+  <link rel="stylesheet" href="assets/css/consenso.css">
 </head>
 <body>
 
@@ -337,7 +340,12 @@
       <img src="assets/logo ph white.png" alt="AL" class="footer-logo">
       <span class="footer-brand">Alessio Lazzarini — Fotografo &amp; Videomaker</span>
     </div>
-    <div class="footer-center">P.IVA 02763540222</div>
+    <div class="footer-center">P.IVA 02763540222 · REA TN-248157</div>
+    <div class="footer-legale" role="group" aria-label="Privacy e cookie">
+      <a href="privacy/">Privacy</a>
+      <a href="cookie/">Cookie</a>
+      <button type="button" data-preferenze-cookie>Preferenze cookie</button>
+    </div>
     <div class="footer-right">© 2026 Developed by Alessio Lazzarini</div>
   </footer>
 
@@ -420,5 +428,8 @@
     })();
   </script>
   <script src="assets/menu.js"></script>
+  <!-- Statistiche: partono solo col consenso (assets/js/consenso.js) -->
+  <script type="text/plain" data-consenso="statistiche" data-cf-analytics data-src="https://static.cloudflareinsights.com/beacon.min.js"></script>
+  <script src="assets/js/consenso.js" data-cookie="cookie/"></script>
 </body>
 </html>

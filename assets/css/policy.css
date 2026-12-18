@@ -1,0 +1,45 @@
+/* Privacy e cookie policy */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{overflow-x:hidden}
+body{font:400 17px/1.65 Inter,system-ui,sans-serif;background:#0a0a0a;color:rgba(255,255,255,.78)}
+.barra{position:sticky;top:0;z-index:100;display:flex;align-items:center;min-height:64px;padding:0 48px;border-bottom:.5px solid rgba(255,255,255,.08);background:#0a0a0a}
+.torna{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:rgba(255,255,255,.7);text-decoration:none}
+.torna:hover{color:#fff}
+main{max-width:784px;margin:0 auto;padding:88px 32px 120px}
+h1{font-size:clamp(38px,6vw,60px);font-weight:300;line-height:1.08;letter-spacing:-.03em;color:#fff}
+.data{margin-top:16px;font-size:15px;color:rgba(255,255,255,.62)}
+.intro{margin-top:40px;font-size:20px;line-height:1.55;color:rgba(255,255,255,.92)}
+h2{margin-top:64px;font-size:27px;font-weight:400;line-height:1.25;letter-spacing:-.02em;color:#fff}
+h3{margin-top:32px;font-size:18px;font-weight:500;line-height:1.35;color:#fff}
+p,ul{margin-top:14px}
+ul{padding-left:20px}
+li{margin-top:8px}
+strong{font-weight:500;color:#fff}
+main a{color:#fff;text-decoration:underline;text-decoration-color:#c8872e;text-underline-offset:3px;overflow-wrap:anywhere}
+main a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid #c8872e;outline-offset:3px}
+mark{background:#c8872e;color:#0a0a0a;padding:1px 6px;border-radius:3px}
+.preferenze{min-height:46px;padding:10px 22px;border:0;border-radius:23px;background:#c8872e;color:#0a0a0a;font:500 16px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.preferenze:hover{background:#d8983f}
+.tabella{margin-top:24px;overflow-x:auto}
+table{width:100%;min-width:720px;border-collapse:collapse;font-size:15px;line-height:1.45;text-align:left}
+th,td{padding:14px 16px 14px 0;border-bottom:.5px solid rgba(255,255,255,.16);vertical-align:top;font-weight:400}
+thead th{font-weight:500;color:#fff}
+tbody th{width:27%;font-weight:500;color:#fff}
+tbody small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:rgba(255,255,255,.62)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;padding:24px 48px;border-top:.5px solid rgba(255,255,255,.06);font-size:12px;color:rgba(255,255,255,.62)}
+.footer-left{display:flex;align-items:center;gap:12px}
+.footer-logo{height:20px;width:auto;opacity:.5}
+@media(max-width:768px){
+  .barra{padding:0 20px;min-height:76px}
+  main{padding:56px 20px 88px}
+  footer{flex-direction:column;padding:24px 20px;text-align:center}
+  /* Sul telefono ogni riga della tabella diventa una scheda: niente scorrimento di lato */
+  table{min-width:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tr{display:block;padding:18px 0;border-bottom:.5px solid rgba(255,255,255,.16)}
+  tbody th,td{display:block;width:auto;padding:0;border:0}
+  td{margin-top:6px}
+  td::before{color:rgba(255,255,255,.62)}
+  td:nth-child(2)::before{content:"Categoria: "}td:nth-child(3)::before{content:"Fornitore: "}td:nth-child(5)::before{content:"Durata: "}
+}
