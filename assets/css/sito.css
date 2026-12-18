@@ -716,7 +716,7 @@ dt{color:var(--testo2)}dd{margin:0;color:var(--testo);text-align:right}
 .riga{grid-column:1/-1;display:flex;align-items:center;border-radius:6px;background:#131313}
 .riga b{padding-left:12px;font-size:13px;font-weight:400;color:var(--testo2)}
 .segno{position:relative;border-left:1px dashed rgba(200,135,46,.7);pointer-events:none}
-.segno{grid-row:2/5}.segno span{position:absolute;right:calc(100% + 10px);bottom:14px;width:9em;text-align:right;font-size:14px;line-height:1.3;color:var(--testo)}
+.segno{grid-row:2/5}.segno span{position:absolute;right:calc(100% + 10px);top:14px;width:9em;text-align:right;font-size:14px;line-height:1.3;color:var(--testo)}
 .lav{min-width:0;z-index:1}
 .lav a{display:flex;flex-direction:column;height:100%;margin:0 3px;border:1px solid #3a3a3d;border-radius:6px;overflow:hidden;background:#1d1d1f;text-decoration:none}
 .lav span{display:block;padding:0 10px;font-size:13px;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--testo)}
