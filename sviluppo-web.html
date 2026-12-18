@@ -484,7 +484,10 @@
 #hbg-overlay a{padding:11px 0;font-size:20px}
 .esempio{padding:80px 48px;text-align:center}.esempio p{margin:28px auto 0;max-width:36em;font-size:16px;line-height:1.5;color:rgba(255,255,255,.7)}.esempio a{color:#fff}
 .esempio .vetrina{max-width:1100px;margin:auto}.esempio video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#111}
-.esempio button{margin-top:24px;min-height:48px;padding:0 24px;border:1px solid rgba(255,255,255,.4);border-radius:8px;background:none;color:#fff;font:400 16px Inter,sans-serif;cursor:pointer}
+.esempio .schermo{position:relative}.audio{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px 0 14px;border:0;border-radius:8px;background:#f5f5f7;color:#0a0a0a;font:500 16px/1 Inter,sans-serif;cursor:pointer}
+.audio svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.audio .cassa{fill:currentColor}
+.audio .onde,.audio[aria-pressed=true] .muto{display:none}.audio[aria-pressed=true] .onde{display:inline}.audio[aria-pressed=true]{background:#c8872e}.audio:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(min-width:769px){.esempio .audio{position:absolute;right:28px;bottom:28px}}@media(max-width:768px){.esempio .audio{margin-top:16px}}
 @media(max-width:768px){.esempio{padding:48px 0}.esempio video{border-radius:0;border-inline:0}.esempio p{padding:0 20px}}
 </style>
 </head>
@@ -554,8 +557,7 @@
   <!-- ═══════════════════════════════════════
        01 — WIX
   ═══════════════════════════════════════ -->
-  <section class="esempio"><div class="vetrina"><div class="schermo"><video muted loop playsinline preload="none" poster="assets/web/sito-johnbar77-poster.webp" data-audio="assets/web/sito-johnbar77-720.mp4" aria-label="Come è nato il sito del JohnBar 77"><source media="(max-width: 768px)" src="assets/web/sito-johnbar77-540.mp4" type="video/mp4"><source src="assets/web/sito-johnbar77-1080.mp4" type="video/mp4"></video></div>
-    <button type="button" class="btn btn--vuoto" data-con-audio>Guarda con l'audio</button></div><p>Un esempio vero: il sito del <a href="https://johnbar77.com" target="_blank" rel="noopener noreferrer">JohnBar 77</a>, un bar di Comano Terme.</p></section>
+  <section class="esempio"><div class="vetrina"><div class="schermo"><video muted loop playsinline preload="none" poster="assets/web/sito-johnbar77-poster.webp" data-audio="assets/web/sito-johnbar77-720.mp4" aria-label="Come è nato il sito del JohnBar 77"><source media="(max-width: 768px)" src="assets/web/sito-johnbar77-540.mp4" type="video/mp4"><source src="assets/web/sito-johnbar77-1080.mp4" type="video/mp4"></video><button type="button" class="audio" data-con-audio aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cassa" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="onde" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="muto" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>Audio</button></div></div><p>Un esempio vero: il sito del <a href="https://johnbar77.com" target="_blank" rel="noopener noreferrer">JohnBar 77</a>, un bar di Comano Terme.</p></section>
 
   <section id="wix" class="approach-section">
     <div class="section-label reveal">01 — Base</div>

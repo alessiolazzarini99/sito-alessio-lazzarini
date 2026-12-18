@@ -19,7 +19,7 @@
   if (fermo) video.forEach(function (v) { if (!v.closest('a, .passo')) v.controls = true; });
   else {
     var oss = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); });
+      es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else { e.target.pause(); if (e.target.dataset.audio) e.target.muted = true; } });
     }, { rootMargin: '120px 0px' });
     video.forEach(function (v) { oss.observe(v); });
   }
@@ -49,7 +49,7 @@
   // Mini-timeline: la tacca accesa è l'ultima sezione arrivata a metà schermo, il tratto dopo si riempie fino alla prossima
   var tacche = Array.from(document.querySelectorAll('.mini a'));
   if (tacche.length) {
-    var sez = tacche.map(function (a) { return document.getElementById(a.hash.slice(1)); }), avanzo = document.querySelector('.avanzo i'), inCoda = false;
+    var sez = tacche.map(function (a) { return document.getElementById(a.hash.slice(1)); }), avanzo = document.querySelector('.avanzo i'), contatti = document.querySelector('.contatti'), inCoda = false;
     var aggiorna = function () {
       inCoda = false;
       var meta = innerHeight / 2, su = sez.map(function (s) { return s.getBoundingClientRect(); }), ora = -1;
@@ -59,6 +59,7 @@
         var q = i < ora ? 1 : i > ora || i === su.length - 1 ? 0 : (meta - su[i].top) / (su[i + 1].top - su[i].top);
         a.lastElementChild.style.transform = 'scaleY(' + q + ')';
       });
+      document.body.classList.toggle('su-ocra', !!contatti && contatti.getBoundingClientRect().top < innerHeight * 0.55);
       avanzo.style.transform = 'scaleY(' + scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) + ')';
     };
     var chiama = function () { if (!inCoda) { inCoda = true; requestAnimationFrame(aggiorna); } };
@@ -75,15 +76,19 @@
     loghi.classList.add('gira'); loghi.style.setProperty('--durata', giri * 8 + 's');
   }
 
-  // «Guarda con l'audio»: il video riparte da capo con la sua musica; un secondo clic la toglie
+  // Pulsante «Audio»: i video partono sempre muti; il suono c'è solo dopo il clic e si spegne uscendo dallo schermo
   document.querySelectorAll('[data-con-audio]').forEach(function (b) {
     var v = b.parentNode.querySelector('video');
+    v.addEventListener('volumechange', function () { b.setAttribute('aria-pressed', String(!v.muted)); });
     b.addEventListener('click', function () {
-      if (!v.muted) { v.muted = true; b.textContent = 'Guarda con l\'audio'; return; }
-      // sul telefono la versione leggera è senza traccia audio: si passa a quella a 720
-      if (/-540\.mp4$/.test(v.currentSrc) || (!v.currentSrc && matchMedia('(max-width: 768px)').matches)) { v.src = v.dataset.audio; v.load(); }
-      else v.currentTime = 0;
-      v.muted = false; v.play().catch(function () {}); b.textContent = 'Togli l\'audio';
+      if (!v.muted) { v.muted = true; return; }
+      // sul telefono la versione leggera è senza traccia audio: si passa a quella a 720, dallo stesso punto
+      if (/-540\.mp4$/.test(v.currentSrc) || (!v.currentSrc && matchMedia('(max-width: 768px)').matches)) {
+        var t = v.currentTime;
+        v.addEventListener('loadedmetadata', function () { v.currentTime = t; }, { once: true });
+        v.src = v.dataset.audio; v.load();
+      }
+      v.muted = false; v.play().catch(function () {});
     });
   });
 
@@ -102,16 +107,86 @@
     if (conta) ul.addEventListener('scroll', function () { conta.textContent = (ora() + 1) + ' di ' + n; }, { passive: true });
   });
 
-  // Racconto: con il tasto Tab la pagina si sposta sulla voce giusta, perché le altre sono coperte
-  var ra = document.querySelector('.racconto');
-  if (ra && getComputedStyle(ra.querySelector('.palco')).position === 'sticky') {
-    ra.querySelectorAll('.pagina').forEach(function (p, i) {
-      p.addEventListener('focus', function () {
-        if (!p.matches(':focus-visible')) return;
-        scrollTo(0, ra.offsetTop + (ra.offsetHeight - innerHeight) * [0.08, 0.37, 0.62, 0.92][i]);
-      });
-    });
+  // Passaggi a soglia: lo scroll decide quale pannello, il movimento lo fa una transizione ease-in-out (uguale con rotella, trackpad e dito)
+  var ra = document.querySelector('.racconto'), feed = document.querySelector('.feed');
+  if (ra && getComputedStyle(ra.querySelector('.palco')).position !== 'sticky') ra = null;
+  if (feed && (fermo || !window.CSS || !CSS.supports('(animation-timeline:view()) and (animation-range:entry)'))) feed = null;
+  if (ra || feed) {
+    var gruppi = ra ? [ra.querySelectorAll('.parole>span'), ra.querySelectorAll('.pagina')] : [], era = -1, attesa = false;
+    var soglie = [0.16, 0.45, 0.74];
+    var passi = function () {
+      attesa = false;
+      if (ra) {
+        var r = ra.getBoundingClientRect(), q = -r.top / (r.height - innerHeight), n = soglie.filter(function (s) { return q >= s; }).length;
+        if (n !== era) { era = n; gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('fatto', i < n); }); }); }
+      }
+      if (feed) {
+        var su = feed.getBoundingClientRect().top / innerHeight;
+        if (su < 0.66) feed.classList.add('aperto'); else if (su > 1) feed.classList.remove('aperto');
+      }
+    };
+    passi(); if (ra) ra.classList.add('scatti'); if (feed) feed.classList.add('scatti');
+    var chiedi = function () { if (!attesa) { attesa = true; requestAnimationFrame(passi); } };
+    addEventListener('scroll', chiedi, { passive: true }); addEventListener('resize', chiedi);
   }
+  // Con il tasto Tab la pagina si sposta sulla voce giusta, perché le altre sono coperte
+  if (ra) ra.querySelectorAll('.pagina').forEach(function (p, i) {
+    p.addEventListener('focus', function () {
+      if (p.matches(':focus-visible')) scrollTo(0, ra.offsetTop + (ra.offsetHeight - innerHeight) * [0.08, 0.3, 0.6, 0.87][i]);
+    });
+  });
+
+  // Striscia di foto: scorre con la pagina finché non la si prende in mano (frecce, trascinamento, dito, trackpad, tastiera).
+  // Da lì è uno scorrimento normale; quando esce dallo schermo torna a seguire la pagina.
+  document.querySelectorAll('.striscia').forEach(function (s) {
+    var ul = s.firstElementChild, com = s.nextElementSibling, frecce = com.querySelectorAll('button'), segue = getComputedStyle(ul).animationName !== 'none', meta = 0, quando = 0, giu = null;
+    com.hidden = false;
+    function fine() { return ul.offsetWidth - s.clientWidth; }
+    function stato() { frecce[0].setAttribute('aria-disabled', String(s.scrollLeft < 2)); frecce[1].setAttribute('aria-disabled', String(s.scrollLeft > fine() - 2)); }
+    function prendi() {
+      com.classList.add('usati');
+      if (!segue || s.classList.contains('mano')) return;
+      var x = -new DOMMatrix(getComputedStyle(ul).transform).m41;
+      s.classList.add('mano'); s.scrollLeft = x; stato();
+    }
+    function vai(verso) {
+      prendi();
+      var ora = Date.now() - quando < 700 ? meta : s.scrollLeft, m = parseFloat(getComputedStyle(ul).paddingLeft);
+      var punti = Array.from(ul.children).map(function (li) { return Math.min(fine(), li.offsetLeft - m); });
+      if (verso > 0) { var dopo = punti.filter(function (p) { return p > ora + 4; }); meta = dopo.length ? dopo[0] : fine(); }
+      else { var prima = punti.filter(function (p) { return p < ora - 4; }); meta = prima.length ? prima[prima.length - 1] : 0; }
+      quando = Date.now(); s.scrollTo({ left: meta, behavior: fermo ? 'auto' : 'smooth' });
+    }
+    frecce.forEach(function (b) { b.addEventListener('click', function () { vai(+b.dataset.verso); }); });
+    s.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); vai(e.key === 'ArrowRight' ? 1 : -1); } });
+    s.addEventListener('scroll', stato, { passive: true });
+    s.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.5) prendi(); }, { passive: true });
+    s.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    // Con il dito serve solo per il primo gesto: dopo ci pensa lo scorrimento del telefono
+    s.addEventListener('pointerdown', function (e) {
+      if (e.button || (e.pointerType !== 'mouse' && (!segue || s.classList.contains('mano')))) return;
+      giu = { x: e.clientX, y: e.clientY, id: e.pointerId, da: null, ux: e.clientX, t: e.timeStamp, v: 0 };
+    });
+    s.addEventListener('pointermove', function (e) {
+      if (!giu || e.pointerId !== giu.id) return;
+      var dx = e.clientX - giu.x;
+      if (giu.da === null) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - giu.y)) return;
+        prendi(); giu.da = s.scrollLeft; giu.x = e.clientX; dx = 0; s.setPointerCapture(e.pointerId);
+      }
+      if (e.timeStamp > giu.t) { giu.v = 0.6 * giu.v + 0.4 * (e.clientX - giu.ux) / (e.timeStamp - giu.t); giu.ux = e.clientX; giu.t = e.timeStamp; }
+      s.scrollLeft = giu.da - dx;
+    });
+    function lascia(e) {
+      if (!giu) return;
+      var g = giu; giu = null;
+      if (g.da !== null && e.type === 'pointerup' && e.timeStamp - g.t < 80 && Math.abs(g.v) > 0.15 && !fermo) s.scrollBy({ left: -g.v * 260, behavior: 'smooth' });
+    }
+    s.addEventListener('pointerup', lascia); s.addEventListener('pointercancel', lascia);
+    if (segue) new IntersectionObserver(function (es) {
+      if (!es[es.length - 1].isIntersecting && s.classList.contains('mano')) { s.classList.remove('mano'); s.scrollLeft = 0; frecce.forEach(function (b) { b.removeAttribute('aria-disabled'); }); }
+    }).observe(s); else stato();
+  });
 
   // Il 2026: con il tasto Tab la timeline si sposta sul lavoro giusto
   var an = document.querySelector('.anno');

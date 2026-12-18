@@ -5,7 +5,7 @@
   --testo:#f5f5f7; --testo2:#b9b9bd; --acc:#c8872e; --suacc:#0a0a0a;
   --m:clamp(20px,4.4vw,72px); --barra:48px; --sotto:0px;
   --ff:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --curva:cubic-bezier(.2,.8,.2,1);
+  --curva:cubic-bezier(.2,.8,.2,1); --morbida:cubic-bezier(.65,0,.35,1);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--fondo);overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -126,6 +126,16 @@ p{color:var(--testo2);text-wrap:pretty}
 .striscia::-webkit-scrollbar{display:none}
 .striscia ul{display:flex;gap:16px;width:max-content;padding-inline:var(--m)}
 .striscia li{position:relative}
+.striscia{cursor:grab;touch-action:pan-y}.striscia:active{cursor:grabbing}
+.striscia img,.striscia video{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.striscia:focus-visible{outline-offset:-3px}
+/* In mano a chi guarda: la striscia diventa uno scorrimento normale (frecce, dito, trackpad, tastiera) */
+.striscia.mano{overflow-x:auto!important;overflow-y:hidden!important;touch-action:auto;overscroll-behavior-x:contain}.striscia.mano ul{animation:none!important}
+.comandi{display:flex;align-items:center;gap:10px;margin-top:24px}.comandi[hidden]{display:none}
+.comandi button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.34);border-radius:8px;background:none;color:var(--testo);cursor:pointer}
+.comandi button:hover{border-color:var(--testo)}.comandi button[aria-disabled=true]{opacity:.4}
+.comandi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.comandi .aiuto{margin-left:8px;font-size:16px;line-height:1.3;color:var(--testo2);transition:opacity .4s}.comandi.usati .aiuto{opacity:0}
 .striscia img,.striscia video{height:clamp(260px,58vh,620px);width:auto;border-radius:16px}
 .striscia li span{position:absolute;left:16px;bottom:16px;padding:7px 12px;border-radius:4px;background:rgba(10,10,10,.72);font-size:14px;line-height:1;color:var(--testo)}
 .svezia .piede{margin-top:36px}
@@ -166,24 +176,28 @@ p{color:var(--testo2);text-wrap:pretty}
 .nota button[aria-pressed=true]{background:var(--testo);color:#0a0a0a}
 .siri .card[hidden]{display:none}
 
-/* Contatti: fondo scuro come il resto, l'ocra solo su titolo e pulsante (3f) */
-.contatti{position:relative;border-top:1px solid var(--riga);background:#101010}
-.contatti .dentro{display:grid;gap:48px;padding:clamp(88px,13vh,150px) var(--m)}
-.contatti h2{font-size:clamp(64px,10vw,176px);letter-spacing:-.055em;line-height:.95;color:var(--acc)}
-.contatti .etichetta{margin-bottom:28px}
+/* Contatti: l'unico momento a tutta ocra, con lo stacco a cerchio (più sotto) */
+.contatti{position:relative;overflow:clip;background:var(--acc);color:var(--suacc)}
+.contatti .dentro{position:relative;display:grid;gap:48px;padding:clamp(96px,14vh,160px) var(--m)}
+.contatti h2{font-size:clamp(64px,10vw,176px);letter-spacing:-.055em;line-height:.95}
+.contatti p{color:var(--suacc)}.contatti :focus-visible{outline-color:#0a0a0a}
+.contatti .etichetta{margin-bottom:28px;border-color:rgba(10,10,10,.4)}.contatti .section-label,.contatti .section-num{color:#0a0a0a}
 .contatti .vie{margin-top:32px;display:grid;gap:2px;justify-items:start}
-.contatti .vie a{display:inline-flex;align-items:center;min-height:44px;font-size:19px;text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:rgba(255,255,255,.4);overflow-wrap:anywhere}
-.contatti .vie a:hover{text-decoration-color:var(--acc)}
+.contatti .vie a{display:inline-flex;align-items:center;min-height:44px;font-size:19px;text-underline-offset:5px;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.contatti .vie a:hover{text-decoration-thickness:2px}
 .contatti form{display:grid;gap:20px;align-content:start}
-.contatti label{display:grid;gap:8px;font-size:16px;color:var(--testo2)}
-.contatti input,.contatti select,.contatti textarea{width:100%;min-height:52px;padding:12px 16px;border:1px solid #5c5c60;border-radius:8px;background:var(--fondo);color:var(--testo);font:400 18px/1.4 var(--ff);appearance:none;-webkit-appearance:none}
-.contatti :is(input,select,textarea):focus-visible{border-color:var(--acc);outline-width:1px;outline-offset:0;border-radius:8px}
-.contatti [aria-invalid=true]{border-color:#e08a6a}
-.contatti select{background:var(--fondo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f5f5f7' stroke-width='1.5'/%3E%3C/svg%3E") right 18px center no-repeat}
+.contatti label{display:grid;gap:8px;font-size:16px}
+.contatti input,.contatti select,.contatti textarea{width:100%;min-height:52px;padding:12px 16px;border:1px solid #0a0a0a;border-radius:8px;background:transparent;color:#0a0a0a;font:400 18px/1.4 var(--ff);appearance:none;-webkit-appearance:none}
+.contatti :is(input,select,textarea):focus-visible{outline-width:2px;outline-offset:0;border-radius:8px}
+.contatti [aria-invalid=true]{border-width:3px;padding:10px 14px}
+.contatti select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230a0a0a' stroke-width='1.5'/%3E%3C/svg%3E") right 18px center no-repeat}
 .contatti textarea{min-height:130px;resize:vertical}
-.btn.pieno,.contatti .btn{background:var(--acc);border-color:var(--acc);color:var(--suacc);font-weight:500;min-height:54px;padding:0 32px;justify-self:start}
-.contatti .esito{min-height:1.5em;color:var(--testo)}
+.btn.pieno{background:var(--acc);border-color:var(--acc);color:var(--suacc);font-weight:500;min-height:54px;padding:0 32px;justify-self:start}
+.contatti .btn{background:#0a0a0a;border-color:#0a0a0a;color:var(--testo);font-weight:500;min-height:54px;padding:0 32px;justify-self:start}
+.contatti .esito{min-height:1.5em;font-weight:500}
 @media(min-width:900px){.contatti .dentro{grid-template-columns:1.15fr 1fr;gap:72px}}
+/* Sopra l'ocra gli indicatori a lato restano leggibili */
+.su-ocra .mini::before{background:rgba(10,10,10,.9)}.su-ocra .avanzo{background:rgba(10,10,10,.25)}.su-ocra .avanzo i{background:#0a0a0a}
 
 /* Prossima pagina */
 .prossima{position:relative;display:grid;place-items:center;min-height:78vh;overflow:clip;text-align:center;text-decoration:none;isolation:isolate}
@@ -224,27 +238,34 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
 @media (prefers-reduced-motion:no-preference){
 
   /* Racconto */
-  .racconto{height:460svh;padding:0;view-timeline:--ra block}
+  .racconto{height:max(255svh,100svh + 1240px);padding:0;view-timeline:--ra block}
   .racconto .palco{position:sticky;top:0;height:100svh;overflow:clip;padding:calc(var(--barra) + 2.5svh) 0 calc(var(--sotto) + 2.5svh);display:flex;flex-direction:column}
   .racconto h2{margin-bottom:2.4svh;display:flex;flex-wrap:wrap;column-gap:.24em;font-size:min(7.6vw,13svh)}
   .parole{display:grid;overflow:clip;flex:1 1 4.6em}
   .parole .vg{display:none}
-  .parole>span{grid-area:1/1;animation:linear both;animation-timeline:--ra;animation-range:contain 0% contain 100%}
+  .parole>span{grid-area:1/1;animation:var(--morbida) both;animation-timeline:--ra;animation-range:contain 0% contain 100%}
   .parole>.a{animation-name:pa}.parole>.b{animation-name:pb}.parole>.c{animation-name:pc}.parole>.d{animation-name:pd}
-  .pagine{flex:1;min-height:0;position:relative;display:block;overflow:clip;margin-inline:var(--m);padding:0}
-  .pagina{position:absolute;inset:0;display:flex;flex-direction:column;animation:linear both;animation-timeline:--ra;animation-range:contain 0% contain 100%}
+  .pagine{flex:1;min-height:0;position:relative;display:block;overflow:clip;margin-inline:0;padding:0}
+  .pagina{position:absolute;inset:0;display:flex;flex-direction:column;padding-inline:var(--m);animation:var(--morbida) both;animation-timeline:--ra;animation-range:contain 0% contain 100%}
   .pagina .q{flex:1;min-height:0;aspect-ratio:auto}
   .pagina .r{flex-direction:row;align-items:center;justify-content:space-between;gap:24px}
   .pagina.a{animation-name:ga}.pagina.b{animation-name:gb}.pagina.c{animation-name:gc}.pagina.d{animation-name:gd}
-  /* quattro pannelli: cambi a 20-28%, 45-53%, 70-78% dello scroll della sezione */
-  @keyframes pa{0%,20%{transform:none}28%,100%{transform:translateY(-105%)}}
-  @keyframes pb{0%,20%{transform:translateY(105%)}28%,45%{transform:none}53%,100%{transform:translateY(-105%)}}
-  @keyframes pc{0%,45%{transform:translateY(105%)}53%,70%{transform:none}78%,100%{transform:translateY(-105%)}}
-  @keyframes pd{0%,70%{transform:translateY(105%)}78%,100%{transform:none}}
-  @keyframes ga{0%,19%{transform:none}30%,100%{transform:scale(.93)}}
-  @keyframes gb{0%,19%{transform:translateY(101%)}30%,44%{transform:none}55%,100%{transform:scale(.93)}}
-  @keyframes gc{0%,44%{transform:translateY(101%)}55%,69%{transform:none}80%,100%{transform:scale(.93)}}
-  @keyframes gd{0%,69%{transform:translateY(101%)}80%,100%{transform:none}}
+  /* quattro pannelli, 45svh l'uno: cambi a metà 16%, 45% e 74% dello scroll della sezione, con partenza e arrivo morbidi.
+     Questi keyframe valgono se manca lo script; con lo script il pannello cambia a soglia (classe .scatti) */
+  @keyframes pa{0%,5%{transform:none}27%,100%{transform:translateY(-105%)}}
+  @keyframes pb{0%,5%{transform:translateY(105%)}27%,34%{transform:none}56%,100%{transform:translateY(-105%)}}
+  @keyframes pc{0%,34%{transform:translateY(105%)}56%,63%{transform:none}85%,100%{transform:translateY(-105%)}}
+  @keyframes pd{0%,63%{transform:translateY(105%)}85%,100%{transform:none}}
+  @keyframes ga{0%,5%{transform:none}27%,100%{transform:scale(.93)}}
+  @keyframes gb{0%,5%{transform:translateY(101%)}27%,34%{transform:none}56%,100%{transform:scale(.93)}}
+  @keyframes gc{0%,34%{transform:translateY(101%)}56%,63%{transform:none}85%,100%{transform:scale(.93)}}
+  @keyframes gd{0%,63%{transform:translateY(101%)}85%,100%{transform:none}}
+  .scatti .parole>span,.scatti .pagina{animation:none;transition:transform .95s var(--morbida)}
+  .scatti .parole>span{transform:translateY(105%)}.scatti .pagina{transform:translateY(101%)}
+  .scatti .parole>.qui,.scatti .pagina.qui{transform:none}
+  .scatti .parole>.fatto{transform:translateY(-105%)}.scatti .pagina.fatto{transform:scale(.93)}
+  /* L'auto a tutta larghezza. Oltre i 1920 px il video 1080 sgranerebbe: resta nei margini */
+  @media(min-width:1021px) and (max-width:1920px){.pagina.a .q{margin-inline:calc(var(--m)*-1);border-radius:0}}
 
   /* Frasi, una alla volta */
   .frasi p,.voci .grande span{animation:accende linear both;animation-timeline:view();animation-range:cover 18% cover 42%}
@@ -259,19 +280,28 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
   /* Feed: le quattro card partono impilate e si aprono ad arco nella griglia */
   @media(min-width:1100px){
     .feed{view-timeline:--fe block}
-    .feed>li{animation:ventaglio linear both;animation-timeline:--fe;animation-range:entry 35% contain 12%}
+    .feed>li{animation:ventaglio var(--morbida) both;animation-timeline:--fe;animation-range:entry 35% contain 12%}
     .feed>li:nth-child(1){--x:calc(150% + 30px);--g:-13deg;z-index:4}
     .feed>li:nth-child(2){--x:calc(50% + 10px);--g:-4deg;z-index:3}
     .feed>li:nth-child(3){--x:calc(-50% - 10px);--g:5deg;z-index:2}
     .feed>li:nth-child(4){--x:calc(-150% - 30px);--g:14deg;z-index:1}
     .feed>li{position:relative}
     @keyframes ventaglio{from{transform:translate(var(--x),40px) rotate(var(--g)) scale(.86)}to{transform:none}}
+    .feed.scatti>li{animation:none;transform:translate(var(--x),40px) rotate(var(--g)) scale(.86);transition:transform 1.05s var(--morbida)}
+    .feed.aperto>li{transform:none}
   }
 
   /* Striscia: scorre di lato mentre la pagina scende */
   .striscia{overflow:clip;view-timeline:--st block}
   .striscia ul{animation:lato linear both;animation-timeline:--st;animation-range:cover 12% cover 88%}
   @keyframes lato{from{transform:none}to{transform:translateX(calc(-100% + 100vw))}}
+
+  /* Contatti: stacco a cerchio, come nella 3b. Parte piano, così il cerchio si vede salire */
+  .contatti{background:none;view-timeline:--co block}
+  .contatti::before{content:"";position:absolute;left:50%;top:46svh;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;background:var(--acc);animation:cerchio cubic-bezier(.5,0,.85,.6) both;animation-timeline:--co;animation-range:entry 18% entry 98%}
+  .contatti .dentro{animation:appari-co linear both;animation-timeline:--co;animation-range:entry 62% entry 92%}
+  @keyframes cerchio{from{transform:scale(0)}to{transform:scale(2.6)}}
+  @keyframes appari-co{from{opacity:0}to{opacity:1}}
 
   .prossima img,.prossima video{animation:ritira linear both;animation-timeline:view();animation-range:cover 0% cover 60%}
   @keyframes ritira{from{transform:scale(1.28)}to{transform:none}}
@@ -359,18 +389,24 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
 .insieme{display:grid;gap:28px;align-items:end}
 .schermo{position:relative;border:1px solid #4a4a4e;border-radius:18px;padding:clamp(8px,1vw,14px);background:#151517}
 .schermo video{width:100%;aspect-ratio:16/9;border-radius:8px;background:#0a0a0a}
-.vetrina .btn{margin-top:24px}
+/* Pulsante Audio: sopra il video, in basso a destra; sul telefono sotto, per non coprirlo */
+.audio{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px 0 14px;border:0;border-radius:8px;background:var(--testo);color:#0a0a0a;font:500 16px/1 var(--ff);cursor:pointer}
+.audio svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.audio .cassa{fill:currentColor}
+.audio .onde,.audio[aria-pressed=true] .muto{display:none}.audio[aria-pressed=true] .onde{display:inline}
+.audio[aria-pressed=true]{background:var(--acc);color:var(--suacc)}
+@media(min-width:769px){.schermo .audio{position:absolute;right:clamp(24px,2.6vw,42px);bottom:clamp(24px,2.6vw,42px)}}
+@media(max-width:768px){.schermo .audio{margin:16px var(--m) 0}}
 .telefono{display:none}
 .web-mio .sw-title{color:var(--acc)}
 .web-mio .piede{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between;margin-top:32px}
 .web-mio .piede p{color:var(--testo);max-width:34em}.web-mio .piede a:not(.btn){text-underline-offset:4px}
 @media(min-width:900px){
   .insieme{grid-template-columns:1fr minmax(150px,17%);gap:36px}
-  .telefono{display:block;border:1px solid #4a4a4e;border-radius:30px;padding:7px;background:#151517;margin-bottom:72px}
+  .telefono{display:block;border:1px solid #4a4a4e;border-radius:30px;padding:7px;background:#151517}
   .vetrina .schermo::after{content:"";position:absolute;left:50%;top:100%;width:20%;height:26px;margin-left:-10%;background:#1d1d1f;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
-  .vetrina .btn{margin-top:48px}
+  .vetrina{padding-bottom:26px}
 }
-@media(max-width:768px){.vetrina .schermo{margin-inline:calc(var(--m)*-1);padding:0;border-radius:0;border-inline:0}.vetrina .schermo video{border-radius:0}}
+@media(max-width:768px){.vetrina .schermo{margin-inline:calc(var(--m)*-1);padding:0;border-radius:0;border:0;background:none}.vetrina .schermo video{border-radius:0}}
 
 /* Film su Vidflow: il riquadro viene da consenso.css */
 .film-esterno{border-radius:16px;border:1px solid var(--riga)}
@@ -512,12 +548,12 @@ footer button{min-height:44px;padding:0;border:0;background:none;color:inherit;f
 @media(max-width:700px){@container (max-height:300px){.p3 .foto-g{display:none}.r-grafo{grid-row:1/3}}}
 
 /* 4 Color */
-.sopra{flex:1;min-height:0;display:grid;grid-template-columns:1.45fr 1fr;gap:min(16px,3cqh)}
+.p4 .foto-g{flex:1}.p4 .foto-g img{object-position:50% 62%}
+.banco{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:min(16px,3cqh)}
+@media(max-width:700px){.banco{grid-template:13cqh auto/minmax(0,1fr)}@container (max-height:300px){.banco{grid-template:auto/minmax(0,1fr)}.banco .riq{display:none}}}
 .foto-g{position:relative;overflow:hidden;min-height:0;border-radius:4px;background:#0c0c0c}
 .foto-g img{position:absolute;inset:0}
-/* inquadratura intera, mai tagliata */
-.foto-g.tutta img{object-fit:contain}.foto-g>.k{position:absolute;inset:0}
-@media(max-width:700px){.sopra{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}.sopra .foto-g{aspect-ratio:16/9;max-height:46cqh}@container (max-height:300px){.sopra{grid-template:minmax(0,1fr)/minmax(0,1fr)}.sopra .foto-g{aspect-ratio:auto;max-height:none}.sopra .riq{display:none}}}
+.foto-g>.k{position:absolute;inset:0}
 .log{filter:brightness(1.18) contrast(.5) saturate(.4)}
 .serie text{font:400 26px var(--ff);fill:var(--testo)}
 .ruote{display:grid;grid-template-columns:repeat(4,1fr);flex:none}
@@ -535,7 +571,7 @@ footer button{min-height:44px;padding:0;border:0;background:none;color:inherit;f
 .privata svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round}
 
 /* 6 Lightroom e Photoshop */
-.p6 .foto-g{flex:1}
+.p6 .foto-g{flex:1}.p6 .foto-g img{object-position:50% 12%}
 .scopri{position:absolute;inset:0;overflow:hidden}.scopri>div{position:absolute;inset:0}
 .istogrammi{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .isto span{display:block;margin-bottom:6px;font-size:13px;line-height:1.2;color:rgba(255,255,255,.7)}
