@@ -233,7 +233,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
 @media(min-width:900px){.accanto{grid-template-columns:1fr 1.7fr;gap:72px}.accanto .fermo{position:sticky;top:calc(var(--barra) + 12vh);align-self:start}.accanto .fila{gap:32px}}
 .accanto h2{font-size:clamp(40px,4.9vw,80px)}
 .duo{display:grid;gap:20px}@media(min-width:800px){.duo{grid-template-columns:1fr 1fr}}
-.duo img,.duo video{border-radius:16px}.duo video{aspect-ratio:16/9}
+.duo img,.duo video{border-radius:16px}.duo>img,.duo video{aspect-ratio:16/9;object-fit:cover}
 @media(min-width:800px){.duo .largo-2{grid-column:1/-1;aspect-ratio:21/9;object-fit:cover}}
 .usi{border-top:1px solid var(--riga)}
 .usi li{display:grid;gap:8px;padding:28px 0;border-bottom:1px solid var(--riga)}
