@@ -75,7 +75,8 @@
   }
 
   // Telefono: una comparsa leggera, una volta sola, per ciò che sta sotto il primo schermo. Senza script è tutto già visibile
-  var ra = document.querySelector('.racconto'), raFermo = ra && getComputedStyle(ra.querySelector('.palco')).position === 'sticky';
+  var ferma = function (s) { return !!s && getComputedStyle(s.querySelector('.palco')).position === 'sticky'; };
+  var ra = document.querySelector('.racconto'), raFermo = ferma(ra), piFermo = ferma(document.querySelector('.pipeline'));
   if (tel && !fermo && window.IntersectionObserver && document.body.animate) {
     var comparsa = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -84,7 +85,7 @@
         e.target.animate(e.target.matches('.passo') ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: e.target.matches('.passo') ? 350 : 450, easing: 'ease-in-out' });
       });
     });
-    document.querySelectorAll((raFermo ? '' : '.pagina, ') + '.passo, .frasi p, .marca, .ventaglio li, .mese li').forEach(function (el) {
+    document.querySelectorAll((raFermo ? '' : '.pagina, ') + (piFermo ? '' : '.passo, ') + '.frasi p, .marca, .ventaglio li, .mese li').forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return;
       el.classList.add('attende'); comparsa.observe(el);
     });
@@ -208,9 +209,11 @@
     p.addEventListener('focus', function () { var s = p.closest('.racconto'); if (p.matches(':focus-visible')) scrollTo(0, cimaDi(s) + (s.offsetHeight - s.firstElementChild.offsetHeight) * i / (t.length - 1)); });
   });
   // Le foto dei pannelli nascosti per il browser sono fuori schermo: si chiedono tutte quando la sezione è a uno schermo di distanza (non prima: rallenterebbero l'apertura)
-  if (raFermo && tel && window.IntersectionObserver) new IntersectionObserver(function (es, o) {
-    if (es[0].isIntersecting) { o.disconnect(); es[0].target.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; }); }
-  }, { rootMargin: '100% 0px' }).observe(ra);
+  if (tel && window.IntersectionObserver) [raFermo && ra, piFermo && document.querySelector('.pipeline')].forEach(function (s) {
+    if (s) new IntersectionObserver(function (es, o) {
+      if (es[0].isIntersecting) { o.disconnect(); s.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; }); }
+    }, { rootMargin: '100% 0px' }).observe(s);
+  });
   if (tel || !raFermo) ra = null;
   if (ra) {
     var PASSO = 240, SOGLIA = 80, DURATA = 800, QUIETE = 200;
