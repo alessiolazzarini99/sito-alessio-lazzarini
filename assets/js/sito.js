@@ -4,15 +4,29 @@
 
   // Menu: display none/flex, l'unico modo affidabile su iOS Safari (regola 8 di CLAUDE.md)
   var foglio = document.getElementById('foglio');
-  if (foglio) document.querySelectorAll('[data-menu]').forEach(function (b) {
-    function chiudi() { foglio.style.display = 'none'; b.setAttribute('aria-expanded', 'false'); b.textContent = 'Menu'; }
-    b.addEventListener('click', function () {
-      if (b.getAttribute('aria-expanded') === 'true') return chiudi();
-      foglio.style.display = 'flex'; b.setAttribute('aria-expanded', 'true'); b.textContent = 'Chiudi';
+  if (foglio) {
+    var pulsanti = Array.from(document.querySelectorAll('[data-menu]')), daDove = null;
+    var mostra = function (aperto) {
+      foglio.style.display = aperto ? 'flex' : 'none';
+      document.body.classList.toggle('menu-aperto', aperto);
+      pulsanti.forEach(function (b) { b.setAttribute('aria-expanded', String(aperto)); (b.querySelector('span') || b).textContent = aperto ? 'Chiudi' : 'Menu'; });
+    };
+    var aperto = function () { return foglio.style.display === 'flex'; };
+    // Aprire aggiunge un passo alla cronologia, così il tasto Indietro chiude il menu invece di lasciare la pagina
+    var chiudi = function () { if (!aperto()) return; if (history.state && history.state.menu) history.back(); else mostra(false); };
+    pulsanti.forEach(function (b) {
+      b.addEventListener('click', function () { if (aperto()) return chiudi(); daDove = b; mostra(true); history.pushState({ menu: true }, ''); });
     });
-    foglio.addEventListener('click', function (e) { if (e.target.closest('a')) chiudi(); });
+    addEventListener('popstate', function () { if (aperto()) { mostra(false); if (daDove) daDove.focus({ preventScroll: true }); } });
+    foglio.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a) return chiudi();
+      mostra(false);
+      // la pagina scelta prende il posto del passo aggiunto dal menu: così Indietro torna subito dov'eri
+      if (history.state && history.state.menu && !e.metaKey && !e.ctrlKey && !e.shiftKey && a.target !== '_blank') { e.preventDefault(); location.replace(a.href); }
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') chiudi(); });
-  });
+  }
 
   // Video: partono solo quando si vedono; con «riduci movimento» restano fermi sul poster con i comandi
   var regola = function () {}, video = document.querySelectorAll('video:not([data-fermo]):not([data-passa])');
@@ -23,7 +37,7 @@
     regola = function () {
       video.forEach(function (v) {
         // nel Racconto: sul telefono gira solo il pannello fermo in vista, su computer anche quelli in movimento
-        var p = v.closest('.scatti .pagina'), coperto = p && (tel ? !p.classList.contains('qui') || p.mossa : !p.classList.contains('qui') && !p.mossa);
+        var p = v.closest('.scatti .pagina'), s = v.closest('.scatti .passo'), coperto = s ? !s.classList.contains('ora') && !s.mossa : p && (tel ? !p.classList.contains('qui') || p.mossa : !p.classList.contains('qui') && !p.mossa);
         if (inVista.has(v) && !coperto) { if (v.paused) v.play().catch(function () {}); }
         else if (!v.paused) { v.pause(); if (v.dataset.audio) v.muted = true; }
       });
@@ -129,49 +143,129 @@
     if (conta) ul.addEventListener('scroll', function () { conta.textContent = (ora() + 1) + ' di ' + n; }, { passive: true });
   });
 
-  // Passaggi a soglia: lo scroll decide quale pannello, il movimento dura sempre uguale e parte e arriva piano (stessa cosa con rotella, trackpad e dito)
-  var ra = document.querySelector('.racconto'), feed = document.querySelector('.feed');
-  if (ra && getComputedStyle(ra.querySelector('.palco')).position !== 'sticky') ra = null;
-  if (feed && (fermo || !window.CSS || !CSS.supports('(animation-timeline:view()) and (animation-range:entry)'))) feed = null;
-  if (ra || feed) {
-    var gruppi = ra ? [ra.querySelectorAll('.parole>span'), ra.querySelectorAll('.pagina')] : [], era = -1, attesa = false;
-    var soglie = [0.16, 0.45, 0.74];
-    // Non una transizione CSS: in Safari l'ultimo istante può mostrare per un fotogramma la posizione di partenza
-    var muovi = function (els, cambia, durata) {
-      var da = els.map(function (el) { return getComputedStyle(el).transform; });
-      els.forEach(function (el) { if (el.mossa) { el.mossa.cancel(); el.mossa = null; } });
-      cambia();
-      els.forEach(function (el, i) {
-        var a = getComputedStyle(el).transform;
-        if (!pronti || a === da[i] || !el.animate) return;
-        var m = el.mossa = el.animate([{ transform: da[i] }, { transform: a }], { duration: durata, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
-        m.onfinish = function () { m.cancel(); if (el.mossa === m) el.mossa = null; regola(); };
-      });
-    };
-    var pronti = false, tutti = [].concat.apply([], gruppi.map(function (g) { return Array.from(g); })), card = feed ? Array.from(feed.children) : [];
-    var passi = function () {
-      attesa = false;
-      if (ra) {
-        var r = ra.getBoundingClientRect(), q = -r.top / (r.height - innerHeight), n = soglie.filter(function (s) { return q >= s; }).length;
-        if (n !== era) { era = n; muovi(tutti, function () { gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('fatto', i < n); }); }); }, 950); regola(); }
-      }
-      if (feed) {
-        var su = feed.getBoundingClientRect().top / innerHeight;
-        var apri = su < 0.66 ? true : su > 1 ? false : feed.classList.contains('aperto');
-        if (apri !== feed.classList.contains('aperto')) muovi(card, function () { feed.classList.toggle('aperto', apri); }, 1050);
-      }
-    };
-    passi(); if (ra) { ra.classList.add('scatti'); regola(); } if (feed) feed.classList.add('scatti');
-    pronti = true;
-    var chiedi = function () { if (!attesa) { attesa = true; requestAnimationFrame(passi); } };
-    addEventListener('scroll', chiedi, { passive: true }); addEventListener('resize', chiedi);
-  }
-  // Con il tasto Tab la pagina si sposta sulla voce giusta, perché le altre sono coperte
-  if (ra) ra.querySelectorAll('.pagina').forEach(function (p, i) {
-    p.addEventListener('focus', function () {
-      if (p.matches(':focus-visible')) scrollTo(0, ra.offsetTop + (ra.offsetHeight - innerHeight) * [0.08, 0.3, 0.6, 0.87][i]);
+  // Non una transizione CSS: in Safari l'ultimo istante può mostrare per un fotogramma la posizione di partenza
+  var pronti = false;
+  function muovi(els, cosa, cambia, durata, curva) {
+    var da = els.map(function (el) { return getComputedStyle(el)[cosa]; });
+    els.forEach(function (el) { if (el.mossa) { el.mossa.cancel(); el.mossa = null; } });
+    cambia();
+    els.forEach(function (el, i) {
+      var a = getComputedStyle(el)[cosa], k0 = {}, k1 = {};
+      if (!pronti || a === da[i] || !el.animate) return;
+      k0[cosa] = da[i]; k1[cosa] = a;
+      var m = el.mossa = el.animate([k0, k1], { duration: durata, easing: curva || 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
+      m.onfinish = function () { m.cancel(); if (el.mossa === m) el.mossa = null; regola(); };
     });
-  });
+  }
+  function cimaDi(el) { return el.getBoundingClientRect().top + scrollY; }
+  var daMisurare = [], daSeguire = [];
+
+  // Racconto: un gesto, un pannello. Lo scroll resta del browser; mentre la sezione è agganciata la posizione esatta non si vede,
+  // quindi dopo ogni passaggio la pagina viene riportata sul punto di riposo del pannello finché il gesto e la sua inerzia non finiscono.
+  var ra = document.querySelector('.racconto');
+  if (ra && getComputedStyle(ra.querySelector('.palco')).position !== 'sticky') ra = null;
+  if (ra) {
+    var PASSO = 240, SOGLIA = 80, DURATA = 800, QUIETE = 200;
+    var gruppi = [ra.querySelectorAll('.parole>span'), ra.querySelectorAll('.pagina')], tutti = gruppi.reduce(function (t, g) { return t.concat(Array.from(g)); }, []);
+    var ultimo = gruppi[1].length - 1, cima = 0, lungo = 0, bordo = 0, era = -1, prima = 0, base = 0;
+    var gesto = false, fermo1 = false, finoA = 0, mosso = 0, dita = false, ruote = [], conto = 0;
+    var riposo = function (n) { return bordo + n * PASSO; };
+    var vicino = function (y) { return Math.max(0, Math.min(ultimo, Math.round((y - bordo) / PASSO))); };
+    var mostraPannello = function (n) {
+      if (n === era) return;
+      era = n;
+      muovi(tutti, 'transform', function () { gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('fatto', i < n); }); }); }, DURATA);
+      regola();
+    };
+    var posa = function () { base = riposo(era); if (Math.abs(scrollY - cima - base) > 1) scrollTo(0, cima + base); prima = scrollY - cima; };
+    var libera = function () {
+      conto = 0;
+      var ora = performance.now(), manca = Math.max(finoA - ora, mosso + QUIETE - ora, dita ? 60 : 0);
+      if (manca > 0) { conto = setTimeout(libera, manca); return; }
+      if (fermo1) { posa(); fermo1 = false; }
+      gesto = false; ruote = [];
+    };
+    var ferma = function (n, durata) {
+      fermo1 = true; finoA = performance.now() + durata; mosso = performance.now();
+      mostraPannello(n); posa();
+      if (!conto) conto = setTimeout(libera, QUIETE);
+    };
+    var segui = function () {
+      var y = scrollY - cima, salto = Math.abs(y - prima), dentro = y >= 0 && y <= lungo, eraDentro = prima >= 0 && prima <= lungo;
+      if (Math.abs(y - prima) < 1) return;
+      // senza un gesto (link, tastiera, barra di scorrimento) la sezione segue la posizione e non trattiene nulla
+      if (!gesto || salto > innerHeight * 0.9) { fermo1 = false; prima = y; base = y; mostraPannello(vicino(y)); return; }
+      mosso = performance.now(); if (!conto) conto = setTimeout(libera, QUIETE);
+      if (fermo1) { posa(); return; }
+      var attraversa = !eraDentro && (dentro || (prima < 0) !== (y < 0));
+      if (attraversa) return ferma(prima < 0 ? 0 : ultimo, 400);
+      if (dentro && y - base > SOGLIA && era < ultimo) return ferma(era + 1, DURATA);
+      if (dentro && base - y > SOGLIA && era > 0) return ferma(era - 1, DURATA);
+      prima = y;
+    };
+    // Un gesto nuovo si riconosce anche mentre la coda di quello vecchio non è ancora finita: un altro tocco, uno scatto di rotella, una spinta più forte.
+    // L'inerzia invece può solo calare.
+    var nuovoGesto = function () { if (fermo1 && performance.now() >= finoA) { posa(); fermo1 = false; } };
+    addEventListener('wheel', function (e) {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      var d = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 16 : 1), t = e.timeStamp, pausa = ruote.length ? t - ruote[ruote.length - 1].t : 1e4;
+      ruote = ruote.filter(function (r) { return t - r.t < 300; });
+      var debole = ruote.reduce(function (m, r) { return Math.min(m, r.d); }, 1e4);
+      // la terza condizione è per chi gira la rotella senza mai fermarsi: avanza comunque, un pannello alla volta
+      if (d >= 25 && (pausa >= 80 || d > debole * 3 || (d >= 60 && d >= debole && performance.now() > finoA + 700))) nuovoGesto();
+      ruote.push({ t: t, d: d }); gesto = true; mosso = performance.now(); if (!conto) conto = setTimeout(libera, QUIETE);
+    }, { passive: true });
+    addEventListener('touchstart', function () { nuovoGesto(); dita = gesto = true; mosso = performance.now(); if (!conto) conto = setTimeout(libera, QUIETE); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (n) { addEventListener(n, function (e) { dita = !!(e.touches && e.touches.length); mosso = performance.now(); }, { passive: true }); });
+    ['keydown', 'mousedown'].forEach(function (n) { addEventListener(n, function () { gesto = fermo1 = false; }, { passive: true }); });
+    addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href*="#"]')) gesto = fermo1 = false; });
+    daMisurare.push(function () { cima = cimaDi(ra); lungo = ra.offsetHeight - ra.querySelector('.palco').offsetHeight; bordo = (lungo - ultimo * PASSO) / 2; });
+    daSeguire.push(segui);
+    // Con il tasto Tab la pagina si sposta sulla voce giusta, perché le altre sono coperte
+    gruppi[1].forEach(function (p, i) {
+      p.addEventListener('focus', function () { if (p.matches(':focus-visible')) { gesto = false; scrollTo(0, cima + riposo(i)); } });
+    });
+  }
+
+  // Progetti e collaborazioni: le card si aprono una volta sola, a soglia. Un solo passaggio, quindi non c'è niente da saltare
+  var feed = document.querySelector('.feed'), conScroll = !fermo && window.CSS && CSS.supports('(animation-timeline:view()) and (animation-range:entry)');
+  if (feed && conScroll) {
+    var card = Array.from(feed.children), cimaFeed = 0;
+    daMisurare.push(function () { cimaFeed = cimaDi(feed); });
+    daSeguire.push(function () {
+      var su = (cimaFeed - scrollY) / innerHeight, era1 = feed.classList.contains('aperto'), apri = su < 0.66 ? true : su > 1 ? false : era1;
+      if (apri !== era1) muovi(card, 'transform', function () { feed.classList.toggle('aperto', apri); }, 1050);
+    });
+  } else feed = null;
+
+  // Pipeline: tra un passaggio e l'altro una dissolvenza incrociata breve. Senza script resta lo stacco dei keyframe
+  var pi = document.querySelector('.pipeline'), visore = pi && pi.querySelector('.visore');
+  if (visore && conScroll) {
+    var passaggi = Array.from(visore.children), cimaPi = 0, lungoPi = 1, quale = -1;
+    daMisurare.push(function () { cimaPi = cimaDi(pi); lungoPi = pi.offsetHeight - innerHeight; });
+    daSeguire.push(function () {
+      var n = Math.max(0, Math.min(passaggi.length - 1, Math.floor((scrollY - cimaPi) / lungoPi * passaggi.length)));
+      if (n === quale) return;
+      quale = n; muovi(passaggi, 'opacity', function () { passaggi.forEach(function (p, i) { p.classList.toggle('ora', i === n); }); }, 350, 'ease-in-out');
+      regola();
+    });
+  } else visore = null;
+
+  if (daSeguire.length) {
+    var attesa = false, tutteLeMisure = function () { daMisurare.forEach(function (f) { f(); }); };
+    var chiedi = function () { if (!attesa) { attesa = true; requestAnimationFrame(function () { attesa = false; daSeguire.forEach(function (f) { f(); }); }); } };
+    var daCapo = function () { tutteLeMisure(); chiedi(); };
+    tutteLeMisure();
+    if (ra) { prima = base = scrollY - cima; mostraPannello(vicino(prima)); ra.classList.add('scatti'); }
+    if (feed) feed.classList.add('scatti');
+    if (visore) visore.classList.add('scatti');
+    daSeguire.forEach(function (f) { f(); });
+    pronti = true; regola();
+    // il Racconto si segue a ogni evento, senza aspettare il fotogramma dopo: così l'inerzia viene fermata prima che si veda
+    addEventListener('scroll', function () { if (ra) segui(); chiedi(); }, { passive: true });
+    addEventListener('resize', daCapo); addEventListener('load', daCapo);
+    if (window.ResizeObserver) new ResizeObserver(daCapo).observe(document.body);
+  }
 
   // Striscia di foto: scorre con la pagina finché non la si prende in mano (frecce, trascinamento, dito, trackpad, tastiera).
   // Da lì è uno scorrimento normale; quando esce dallo schermo torna a seguire la pagina.

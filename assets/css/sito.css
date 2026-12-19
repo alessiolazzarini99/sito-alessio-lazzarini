@@ -39,15 +39,22 @@ p{color:var(--testo2);text-wrap:pretty}
 .barra nav a:hover,.barra nav a[aria-current]{color:var(--testo)}
 .barra nav a[aria-current]{color:var(--acc)}
 .barra .btn{min-height:30px;padding:0 13px;border-radius:6px;font-size:13px}
-.dito{display:none}
+.dito,.menu-su{display:none}
 .foglio{display:none;position:fixed;inset:0;z-index:60;background:var(--fondo);flex-direction:column;justify-content:flex-end;padding:24px var(--m) calc(72px + env(safe-area-inset-bottom));overflow-y:auto}
-.foglio a{display:flex;align-items:center;min-height:52px;font-size:30px;font-weight:600;letter-spacing:-.03em;text-decoration:none}
+.foglio a{display:flex;align-items:center;align-self:flex-start;min-height:52px;padding-right:16px;font-size:30px;font-weight:600;letter-spacing:-.03em;text-decoration:none}
 .foglio a.sub{min-height:44px;font-size:19px;font-weight:400;letter-spacing:-.01em;color:var(--testo2);padding-left:20px}
 .foglio a[aria-current]{color:var(--acc)}
 @media(max-width:1020px){
   :root{--sotto:calc(56px + env(safe-area-inset-bottom))}
   body{padding-bottom:var(--sotto);--zoom:1.35}
   .barra nav,.barra .btn{display:none}
+  .menu-su{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-right:calc(var(--m)*-1);padding:0 var(--m);border:0;background:none;color:var(--testo);font:500 15px/1 var(--ff);cursor:pointer}
+  .menu-su i{position:relative;width:20px;height:8px}
+  .menu-su i::before,.menu-su i::after{content:"";position:absolute;left:0;right:0;height:1.5px;background:currentColor;transition:transform .25s var(--curva)}
+  .menu-su i::before{top:0}.menu-su i::after{bottom:0}
+  .menu-su[aria-expanded=true] i::before{transform:translateY(3.25px) rotate(45deg)}.menu-su[aria-expanded=true] i::after{transform:translateY(-3.25px) rotate(-45deg)}
+  .menu-aperto .barra{z-index:65;background:var(--fondo)}.foglio{padding-top:calc(var(--barra) + 8px)}
+  .foglio a:first-child{margin-top:auto}.foglio{justify-content:flex-start}
   .barra{background:rgba(10,10,10,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
   .dito{display:grid;grid-template-columns:1.15fr 1fr 1fr .9fr;position:fixed;inset:auto 0 0 0;z-index:70;height:var(--sotto);padding-bottom:env(safe-area-inset-bottom);background:var(--alto);border-top:1px solid var(--riga)}
   .dito a,.dito button{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0;border:0;background:none;color:var(--testo2);font:500 15px/1 var(--ff);text-decoration:none;cursor:pointer}
@@ -241,7 +248,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
 @media (prefers-reduced-motion:no-preference){
 
   /* Racconto */
-  .racconto{height:max(255svh,100svh + 1240px);padding:0;view-timeline:--ra block}
+  .racconto{height:calc(100svh + 1320px);padding:0;view-timeline:--ra block}
   .racconto .palco{position:sticky;top:0;height:100svh;overflow:clip;padding:calc(var(--barra) + 2.5svh) 0 calc(var(--sotto) + 2.5svh);display:flex;flex-direction:column}
   .racconto h2{margin-bottom:2.4svh;display:flex;flex-wrap:wrap;column-gap:.24em;font-size:min(7.6vw,13svh)}
   .parole{display:grid;overflow:clip;flex:1 1 4.6em}
@@ -265,6 +272,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
   @keyframes gd{0%,63%{transform:translateY(101%)}85%,100%{transform:none}}
   .scatti .parole>span,.scatti .pagina{animation:none}
   .scatti .parole>span{transform:translateY(105%)}.scatti .pagina{transform:translateY(101%)}
+  @media(hover:none){.racconto{height:calc(100svh + 1520px)}}
   .scatti .parole>.qui,.scatti .pagina.qui{transform:none}
   .scatti .parole>.fatto{transform:translateY(-105%)}.scatti .pagina.fatto{transform:scale(.93)}
   /* L'auto a tutta larghezza. Oltre i 1920 px il video 1080 sgranerebbe: resta nei margini */
@@ -562,7 +570,11 @@ footer button{min-height:44px;padding:0;border:0;background:none;color:inherit;f
 @media(max-width:700px){@container (max-height:300px){.p3 .foto-g{display:none}.r-grafo{grid-row:1/3}}}
 
 /* 4 Color */
-.p4 .foto-g{flex:1}.p4 .foto-g img{object-position:50% 62%}
+.monitor{flex:1;min-height:0;container-type:size;display:grid;place-content:center;justify-items:center}
+.monitor .foto-g{box-sizing:content-box;width:min(100cqw - 16px,(100cqh - 32px)*16/9);aspect-ratio:16/9;border:7px solid #1b1b1d;border-radius:12px;outline:1px solid #4a4a4e;outline-offset:-1px}
+/* filo di luce sul bordo interno del vetro */
+.monitor .foto-g::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.34);border-radius:5px;pointer-events:none}
+.monitor::after{content:"";width:min(26cqw,150px);height:14px;background:linear-gradient(#1b1b1d 0 10px,#4a4a4e 10px 11px,transparent 11px);clip-path:polygon(32% 0,68% 0,72% 8px,100% 8px,100% 11px,0 11px,0 8px,28% 8px)}
 .banco{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:min(16px,3cqh)}
 @media(max-width:700px){.banco{grid-template:13cqh auto/minmax(0,1fr)}@container (max-height:300px){.banco{grid-template:auto/minmax(0,1fr)}.banco .riq{display:none}}}
 .foto-g{position:relative;overflow:hidden;min-height:0;border-radius:4px;background:#0c0c0c}
@@ -574,7 +586,6 @@ footer button{min-height:44px;padding:0;border:0;background:none;color:inherit;f
 .dis .wf-wheel{width:min(19cqw,29cqh);margin-bottom:8px}
 
 /* 5 Deliver */
-.p5 .foto-g{flex:1}
 .render{display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:baseline;font-size:15px;line-height:1.3}
 .render b{font-weight:500;color:var(--testo);overflow-wrap:anywhere}.render>span{color:var(--testo2)}
 .perc{height:1.3em;overflow:hidden;text-align:right;min-width:2.8em;font-variant-numeric:tabular-nums}
@@ -610,6 +621,7 @@ footer button{min-height:44px;padding:0;border:0;background:none;color:inherit;f
   .passo,.pg .on,.clip::before,.clip::after{animation:acceso linear;animation-timeline:--pi;animation-range:contain calc(var(--i)*100%/6) contain calc((var(--i) + 1)*100%/6)}
   .p1,.pg:first-child .on,.clip:first-child::before,.clip:first-child::after{animation-fill-mode:backwards}
   .ult.passo,.ult .on,.ult::before,.ult::after{animation-fill-mode:forwards}
+  .visore.scatti>.passo{animation:none;opacity:0}.visore.scatti>.ora{opacity:1}
   .clip::before{animation-name:spento}
   @keyframes acceso{from,to{opacity:1}}
   @keyframes spento{from,to{opacity:0}}
