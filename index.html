@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Alessio Lazzarini — Fotografo & Videomaker</title>
   <!-- Immagine della hero: scaricata subito, versione verticale su mobile -->
@@ -3069,6 +3070,15 @@
   </style>
 </head>
 <body>
+
+  <!-- Versione precedente del sito, solo da consultare: striscia in cima -->
+  <style>
+    .versione-vecchia { position: fixed; inset: 0 0 auto 0; z-index: 9500; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0 20px; background: #1d1d1f; color: #f5f5f7; font-size: 14px; line-height: 1.35; text-align: center; }
+    .versione-vecchia a { color: inherit; text-underline-offset: 3px; }
+    nav { top: 40px; }
+    @media (max-width: 768px) { .versione-vecchia { height: 60px; } #hbg-btn { top: 76px; } }
+  </style>
+  <p class="versione-vecchia"><span>Questa è la versione precedente del sito. Quella nuova è su <a href="https://alessiolazzarini.com">alessiolazzarini.com</a></span></p>
 
   <div id="grain-overlay"></div>
 

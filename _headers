@@ -1,5 +1,6 @@
 # Header di sicurezza applicati da Cloudflare a tutte le pagine
 /*
+  X-Robots-Tag: noindex, nofollow
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
