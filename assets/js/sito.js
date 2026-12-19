@@ -75,6 +75,7 @@
   }
 
   // Telefono: una comparsa leggera, una volta sola, per ciò che sta sotto il primo schermo. Senza script è tutto già visibile
+  var ra = document.querySelector('.racconto'), raFermo = ra && getComputedStyle(ra.querySelector('.palco')).position === 'sticky';
   if (tel && !fermo && window.IntersectionObserver && document.body.animate) {
     var comparsa = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -83,7 +84,7 @@
         e.target.animate(e.target.matches('.passo') ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: e.target.matches('.passo') ? 350 : 450, easing: 'ease-in-out' });
       });
     });
-    document.querySelectorAll('.pagina, .passo, .frasi p, .marca, .ventaglio li, .mese li').forEach(function (el) {
+    document.querySelectorAll((raFermo ? '' : '.pagina, ') + '.passo, .frasi p, .marca, .ventaglio li, .mese li').forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return;
       el.classList.add('attende'); comparsa.observe(el);
     });
@@ -202,8 +203,11 @@
 
   // Racconto: un gesto, un pannello. Lo scroll resta del browser; mentre la sezione è agganciata la posizione esatta non si vede,
   // quindi dopo ogni passaggio la pagina viene riportata sul punto di riposo del pannello finché il gesto e la sua inerzia non finiscono.
-  var ra = document.querySelector('.racconto');
-  if (ra && (tel || getComputedStyle(ra.querySelector('.palco')).position !== 'sticky')) ra = null;
+  // Su telefono e tablet fa tutto il CSS: qui resta solo il tasto Tab, che porta al pannello giusto
+  if (raFermo && tel) ra.querySelectorAll('.pagina').forEach(function (p, i, t) {
+    p.addEventListener('focus', function () { var s = p.closest('.racconto'); if (p.matches(':focus-visible')) scrollTo(0, cimaDi(s) + (s.offsetHeight - s.firstElementChild.offsetHeight) * i / (t.length - 1)); });
+  });
+  if (tel || !raFermo) ra = null;
   if (ra) {
     var PASSO = 240, SOGLIA = 80, DURATA = 800, QUIETE = 200;
     var gruppi = [ra.querySelectorAll('.parole>span'), ra.querySelectorAll('.pagina')], tutti = gruppi.reduce(function (t, g) { return t.concat(Array.from(g)); }, []);

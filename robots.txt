@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /splash
 
-Sitemap: https://www.alessiolazzarini.com/sitemap.xml
+Sitemap: https://alessiolazzarini.com/sitemap.xml
