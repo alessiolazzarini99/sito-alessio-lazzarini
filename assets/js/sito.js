@@ -1,6 +1,8 @@
 /* Poco JavaScript, niente GSAP. Le animazioni allo scroll sono in sito.css. */
 (function () {
   var fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Telefono e tablet (stessa condizione in fondo a stile.css): scroll nativo, qui nessuno ascolta scroll, rotella o dita
+  var suTel = matchMedia('(max-width: 899.98px), (hover: none) and (pointer: coarse)'), tel = suTel.matches;
 
   // Menu: display none/flex, l'unico modo affidabile su iOS Safari (regola 8 di CLAUDE.md)
   var foglio = document.getElementById('foglio');
@@ -31,22 +33,60 @@
   // Video: partono solo quando si vedono; con «riduci movimento» restano fermi sul poster con i comandi
   var regola = function () {}, video = document.querySelectorAll('video:not([data-fermo]):not([data-passa])');
   if (fermo) video.forEach(function (v) { if (!v.closest('a, .passo')) v.controls = true; });
-  else {
-    // Sul telefono un video parte solo quando si vede per metà: più video insieme facevano scattare lo scroll
-    var tel = matchMedia('(max-width: 1020px)').matches, inVista = new Set();
+  else if (tel) {
+    // Uno alla volta: gira quello più vicino al centro, se si vede almeno per metà. Se ne parte uno con il suo pulsante, gli altri si fermano
+    var tutti1 = Array.from(document.querySelectorAll('video:not(.dopo)')), inVista = new Set();
+    regola = function () {
+      var scelto = tutti1.find(function (v) { return v.hasAttribute('data-fermo') && !v.paused; }), vicino1 = Infinity;
+      if (!scelto) inVista.forEach(function (v) {
+        var r = v.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+        if (d < vicino1 - 1) { vicino1 = d; scelto = v; }
+      });
+      tutti1.forEach(function (v) {
+        if (v === scelto) { if (v.paused) v.play().catch(function () {}); }
+        else if (!v.paused && !v.hasAttribute('data-fermo')) { v.pause(); if (v.dataset.audio) v.muted = true; }
+      });
+    };
+    var ossTel = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (!v.hasAttribute('data-fermo')) { if (e.intersectionRatio >= 0.5) inVista.add(v); else inVista.delete(v); }
+        else if (!e.isIntersecting && !v.paused && !document.fullscreenElement && !v.webkitDisplayingFullscreen) v.pause();
+      });
+      regola();
+    }, { threshold: [0, 0.5, 0.99] });
+    tutti1.forEach(function (v) { ossTel.observe(v); });
+    ['play', 'pause'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-fermo')) regola(); }, true); });
+  } else {
+    var inVista = new Set();
     regola = function () {
       video.forEach(function (v) {
-        // nel Racconto: sul telefono gira solo il pannello fermo in vista, su computer anche quelli in movimento
-        var p = v.closest('.scatti .pagina'), s = v.closest('.scatti .passo'), coperto = s ? !s.classList.contains('ora') && !s.mossa : p && (tel ? !p.classList.contains('qui') || p.mossa : !p.classList.contains('qui') && !p.mossa);
+        // nel Racconto girano il pannello fermo e quelli in movimento
+        var p = v.closest('.scatti .pagina'), s = v.closest('.scatti .passo'), coperto = s ? !s.classList.contains('ora') && !s.mossa : p && !p.classList.contains('qui') && !p.mossa;
         if (inVista.has(v) && !coperto) { if (v.paused) v.play().catch(function () {}); }
         else if (!v.paused) { v.pause(); if (v.dataset.audio) v.muted = true; }
       });
     };
     var oss = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting && (!tel || e.intersectionRatio >= 0.5)) inVista.add(e.target); else inVista.delete(e.target); });
+      es.forEach(function (e) { if (e.isIntersecting) inVista.add(e.target); else inVista.delete(e.target); });
       regola();
-    }, tel ? { threshold: [0, 0.5] } : { rootMargin: '120px 0px' });
+    }, { rootMargin: '120px 0px' });
     video.forEach(function (v) { oss.observe(v); });
+  }
+
+  // Telefono: una comparsa leggera, una volta sola, per ciò che sta sotto il primo schermo. Senza script è tutto già visibile
+  if (tel && !fermo && window.IntersectionObserver && document.body.animate) {
+    var comparsa = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        comparsa.unobserve(e.target); e.target.classList.remove('attende');
+        e.target.animate(e.target.matches('.passo') ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: e.target.matches('.passo') ? 350 : 450, easing: 'ease-in-out' });
+      });
+    });
+    document.querySelectorAll('.pagina, .passo, .frasi p, .marca, .ventaglio li, .mese li').forEach(function (el) {
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      el.classList.add('attende'); comparsa.observe(el);
+    });
   }
 
   // I film su Vidflow li gestisce consenso.js
@@ -72,7 +112,7 @@
   }
 
   // Mini-timeline: la tacca accesa è l'ultima sezione arrivata a metà schermo, il tratto dopo si riempie fino alla prossima
-  var tacche = Array.from(document.querySelectorAll('.mini a'));
+  var tacche = tel ? [] : Array.from(document.querySelectorAll('.mini a'));
   if (tacche.length) {
     var sez = tacche.map(function (a) { return document.getElementById(a.hash.slice(1)); }), avanzo = document.querySelector('.avanzo i'), contatti = document.querySelector('.contatti'), inCoda = false, su = [], suOcra = Infinity, corsa = 1, conTacche = true;
     // Le posizioni si misurano una volta (e quando la pagina cambia altezza), non a ogni fotogramma
@@ -163,7 +203,7 @@
   // Racconto: un gesto, un pannello. Lo scroll resta del browser; mentre la sezione è agganciata la posizione esatta non si vede,
   // quindi dopo ogni passaggio la pagina viene riportata sul punto di riposo del pannello finché il gesto e la sua inerzia non finiscono.
   var ra = document.querySelector('.racconto');
-  if (ra && getComputedStyle(ra.querySelector('.palco')).position !== 'sticky') ra = null;
+  if (ra && (tel || getComputedStyle(ra.querySelector('.palco')).position !== 'sticky')) ra = null;
   if (ra) {
     var PASSO = 240, SOGLIA = 80, DURATA = 800, QUIETE = 200;
     var gruppi = [ra.querySelectorAll('.parole>span'), ra.querySelectorAll('.pagina')], tutti = gruppi.reduce(function (t, g) { return t.concat(Array.from(g)); }, []);
@@ -191,6 +231,7 @@
       if (!conto) conto = setTimeout(libera, QUIETE);
     };
     var segui = function () {
+      if (suTel.matches) { fermo1 = false; return; } // finestra ristretta dopo il caricamento
       var y = scrollY - cima, salto = Math.abs(y - prima), dentro = y >= 0 && y <= lungo, eraDentro = prima >= 0 && prima <= lungo;
       if (Math.abs(y - prima) < 1) return;
       // senza un gesto (link, tastiera, barra di scorrimento) la sezione segue la posizione e non trattiene nulla
@@ -228,7 +269,7 @@
   }
 
   // Progetti e collaborazioni: le card si aprono una volta sola, a soglia. Un solo passaggio, quindi non c'è niente da saltare
-  var feed = document.querySelector('.feed'), conScroll = !fermo && window.CSS && CSS.supports('(animation-timeline:view()) and (animation-range:entry)');
+  var feed = document.querySelector('.feed'), conScroll = !fermo && !tel && window.CSS && CSS.supports('(animation-timeline:view()) and (animation-range:entry)');
   if (feed && conScroll) {
     var card = Array.from(feed.children), cimaFeed = 0;
     daMisurare.push(function () { cimaFeed = cimaDi(feed); });
@@ -350,19 +391,14 @@
     };
     addEventListener('hashchange', daIndirizzo); daIndirizzo(); addEventListener('load', daIndirizzo);
   }
-  // Anteprime: con il mouse o con la tastiera al passaggio, sul telefono quando il riquadro è al centro dello schermo
+  // Anteprime: con il mouse o con la tastiera al passaggio; sul telefono le accende la regola «uno alla volta», più su
   var anteprime = document.querySelectorAll('[data-passa]');
-  if (anteprime.length && !fermo) {
-    if (matchMedia('(hover: hover)').matches) anteprime.forEach(function (v) {
+  if (anteprime.length && !fermo && matchMedia('(hover: hover)').matches) {
+    anteprime.forEach(function (v) {
+      if (tel && !v.matches('.dopo')) return;
       var a = v.closest('a'), via = function () { v.play().catch(function () {}); }, stop = function () { v.pause(); };
       a.addEventListener('mouseenter', via); a.addEventListener('mouseleave', stop); a.addEventListener('focus', via); a.addEventListener('blur', stop);
     });
-    else {
-      var centro = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); });
-      }, { rootMargin: '-38% 0px -38% 0px' });
-      anteprime.forEach(function (v) { centro.observe(v); });
-    }
   }
 
   // Finto Siri

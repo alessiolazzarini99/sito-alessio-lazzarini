@@ -11,6 +11,8 @@
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .cns{background:rgba(24,24,26,.8);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
 }
+/* telefono e tablet: niente sfocatura, il fondo è pieno */
+@media (max-width:899.98px),(hover:none) and (pointer:coarse){.cns{background:#18181a;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .cns *,.cns *::before,.cns *::after{box-sizing:border-box}
 .cns h2,.cns p{margin:0;padding:0}
 .cns .cns-titolo{padding-right:44px;font-size:21px;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:var(--cns-testo);outline:0}
