@@ -15,12 +15,23 @@
   });
 
   // Video: partono solo quando si vedono; con «riduci movimento» restano fermi sul poster con i comandi
-  var video = document.querySelectorAll('video:not([data-fermo]):not([data-passa])');
+  var regola = function () {}, video = document.querySelectorAll('video:not([data-fermo]):not([data-passa])');
   if (fermo) video.forEach(function (v) { if (!v.closest('a, .passo')) v.controls = true; });
   else {
+    // Sul telefono un video parte solo quando si vede per metà: più video insieme facevano scattare lo scroll
+    var tel = matchMedia('(max-width: 1020px)').matches, inVista = new Set();
+    regola = function () {
+      video.forEach(function (v) {
+        // nel Racconto: sul telefono gira solo il pannello fermo in vista, su computer anche quelli in movimento
+        var p = v.closest('.scatti .pagina'), coperto = p && (tel ? !p.classList.contains('qui') || p.mossa : !p.classList.contains('qui') && !p.mossa);
+        if (inVista.has(v) && !coperto) { if (v.paused) v.play().catch(function () {}); }
+        else if (!v.paused) { v.pause(); if (v.dataset.audio) v.muted = true; }
+      });
+    };
     var oss = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else { e.target.pause(); if (e.target.dataset.audio) e.target.muted = true; } });
-    }, { rootMargin: '120px 0px' });
+      es.forEach(function (e) { if (e.isIntersecting && (!tel || e.intersectionRatio >= 0.5)) inVista.add(e.target); else inVista.delete(e.target); });
+      regola();
+    }, tel ? { threshold: [0, 0.5] } : { rootMargin: '120px 0px' });
     video.forEach(function (v) { oss.observe(v); });
   }
 
@@ -49,21 +60,33 @@
   // Mini-timeline: la tacca accesa è l'ultima sezione arrivata a metà schermo, il tratto dopo si riempie fino alla prossima
   var tacche = Array.from(document.querySelectorAll('.mini a'));
   if (tacche.length) {
-    var sez = tacche.map(function (a) { return document.getElementById(a.hash.slice(1)); }), avanzo = document.querySelector('.avanzo i'), contatti = document.querySelector('.contatti'), inCoda = false;
+    var sez = tacche.map(function (a) { return document.getElementById(a.hash.slice(1)); }), avanzo = document.querySelector('.avanzo i'), contatti = document.querySelector('.contatti'), inCoda = false, su = [], suOcra = Infinity, corsa = 1, conTacche = true;
+    // Le posizioni si misurano una volta (e quando la pagina cambia altezza), non a ogni fotogramma
+    var misura = function () {
+      var y = scrollY, cima = function (s) { return s.getBoundingClientRect().top + y; };
+      conTacche = getComputedStyle(document.querySelector('.mini')).display !== 'none';
+      su = sez.map(cima); suOcra = contatti ? cima(contatti) : Infinity;
+      corsa = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    };
     var aggiorna = function () {
       inCoda = false;
-      var meta = innerHeight / 2, su = sez.map(function (s) { return s.getBoundingClientRect(); }), ora = -1;
-      su.forEach(function (r, i) { if (r.top <= meta) ora = i; });
+      var y = scrollY, meta = y + innerHeight / 2, ora = -1;
+      avanzo.style.transform = 'scaleY(' + y / corsa + ')';
+      document.body.classList.toggle('su-ocra', suOcra - y < innerHeight * 0.55);
+      if (!conTacche) return;
+      su.forEach(function (s, i) { if (s <= meta) ora = i; });
       tacche.forEach(function (a, i) {
         if (i === ora) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-        var q = i < ora ? 1 : i > ora || i === su.length - 1 ? 0 : (meta - su[i].top) / (su[i + 1].top - su[i].top);
+        var q = i < ora ? 1 : i > ora || i === su.length - 1 ? 0 : (meta - su[i]) / (su[i + 1] - su[i]);
         a.lastElementChild.style.transform = 'scaleY(' + q + ')';
       });
-      document.body.classList.toggle('su-ocra', !!contatti && contatti.getBoundingClientRect().top < innerHeight * 0.55);
-      avanzo.style.transform = 'scaleY(' + scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) + ')';
     };
     var chiama = function () { if (!inCoda) { inCoda = true; requestAnimationFrame(aggiorna); } };
-    addEventListener('scroll', chiama, { passive: true }); addEventListener('resize', chiama); addEventListener('load', chiama); aggiorna();
+    addEventListener('scroll', chiama, { passive: true }); 
+    var rimisura = function () { misura(); chiama(); };
+    addEventListener('resize', rimisura); addEventListener('load', rimisura);
+    if (window.ResizeObserver) new ResizeObserver(rimisura).observe(document.body);
+    misura(); aggiorna();
   }
 
   // Loghi: si copiano quanto basta per un giro continuo; con «riduci movimento» restano tre, fermi
@@ -74,6 +97,7 @@
       var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.firstElementChild.alt = ''; ul.appendChild(c);
     });
     loghi.classList.add('gira'); loghi.style.setProperty('--durata', giri * 8 + 's');
+    new IntersectionObserver(function (es) { loghi.classList.toggle('via', !es[es.length - 1].isIntersecting); }).observe(loghi);
   }
 
   // Pulsante «Audio»: i video partono sempre muti; il suono c'è solo dopo il clic e si spegne uscendo dallo schermo
@@ -121,7 +145,7 @@
         var a = getComputedStyle(el).transform;
         if (!pronti || a === da[i] || !el.animate) return;
         var m = el.mossa = el.animate([{ transform: da[i] }, { transform: a }], { duration: durata, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
-        m.onfinish = function () { m.cancel(); if (el.mossa === m) el.mossa = null; };
+        m.onfinish = function () { m.cancel(); if (el.mossa === m) el.mossa = null; regola(); };
       });
     };
     var pronti = false, tutti = [].concat.apply([], gruppi.map(function (g) { return Array.from(g); })), card = feed ? Array.from(feed.children) : [];
@@ -129,7 +153,7 @@
       attesa = false;
       if (ra) {
         var r = ra.getBoundingClientRect(), q = -r.top / (r.height - innerHeight), n = soglie.filter(function (s) { return q >= s; }).length;
-        if (n !== era) { era = n; muovi(tutti, function () { gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('fatto', i < n); }); }); }, 950); }
+        if (n !== era) { era = n; muovi(tutti, function () { gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('fatto', i < n); }); }); }, 950); regola(); }
       }
       if (feed) {
         var su = feed.getBoundingClientRect().top / innerHeight;
@@ -137,7 +161,7 @@
         if (apri !== feed.classList.contains('aperto')) muovi(card, function () { feed.classList.toggle('aperto', apri); }, 1050);
       }
     };
-    passi(); if (ra) ra.classList.add('scatti'); if (feed) feed.classList.add('scatti');
+    passi(); if (ra) { ra.classList.add('scatti'); regola(); } if (feed) feed.classList.add('scatti');
     pronti = true;
     var chiedi = function () { if (!attesa) { attesa = true; requestAnimationFrame(passi); } };
     addEventListener('scroll', chiedi, { passive: true }); addEventListener('resize', chiedi);
@@ -172,7 +196,7 @@
     }
     frecce.forEach(function (b) { b.addEventListener('click', function () { vai(+b.dataset.verso); }); });
     s.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); vai(e.key === 'ArrowRight' ? 1 : -1); } });
-    s.addEventListener('scroll', stato, { passive: true });
+    s.addEventListener('scroll', function () { stato(); if (s.scrollLeft > 24) com.classList.add('usati'); }, { passive: true });
     s.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.5) prendi(); }, { passive: true });
     s.addEventListener('dragstart', function (e) { e.preventDefault(); });
     // Con il dito serve solo per il primo gesto: dopo ci pensa lo scorrimento del telefono
