@@ -207,10 +207,10 @@
   if (raFermo && tel) ra.querySelectorAll('.pagina').forEach(function (p, i, t) {
     p.addEventListener('focus', function () { var s = p.closest('.racconto'); if (p.matches(':focus-visible')) scrollTo(0, cimaDi(s) + (s.offsetHeight - s.firstElementChild.offsetHeight) * i / (t.length - 1)); });
   });
-  // Le foto dei pannelli nascosti per il browser sono fuori schermo: si chiedono tutte quando la sezione è a due schermi di distanza
+  // Le foto dei pannelli nascosti per il browser sono fuori schermo: si chiedono tutte quando la sezione è a uno schermo di distanza (non prima: rallenterebbero l'apertura)
   if (raFermo && tel && window.IntersectionObserver) new IntersectionObserver(function (es, o) {
     if (es[0].isIntersecting) { o.disconnect(); es[0].target.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; }); }
-  }, { rootMargin: '200% 0px' }).observe(ra);
+  }, { rootMargin: '100% 0px' }).observe(ra);
   if (tel || !raFermo) ra = null;
   if (ra) {
     var PASSO = 240, SOGLIA = 80, DURATA = 800, QUIETE = 200;
