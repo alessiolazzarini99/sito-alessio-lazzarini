@@ -180,7 +180,7 @@
     b.addEventListener('click', function () {
       if (!v.muted) { v.muted = true; return; }
       // sul telefono la versione leggera è senza traccia audio: si passa a quella a 720, che parte dall'inizio
-      if (/-540\.mp4$/.test(v.currentSrc) || (!v.currentSrc && matchMedia('(max-width: 768px)').matches)) {
+      if (v.dataset.audio && (/-540\.mp4$/.test(v.currentSrc) || (!v.currentSrc && matchMedia('(max-width: 768px)').matches))) {
         v.src = v.dataset.audio; v.load();
       }
       v.muted = false; v.play().catch(function () {});
@@ -199,10 +199,88 @@
   document.querySelectorAll('.scorri').forEach(function (s) {
     var ul = s.querySelector('ul'), n = ul.children.length, conta = s.parentNode.querySelector('header i');
     function ora() { return Math.round(ul.scrollLeft / ul.clientWidth); }
-    s.querySelectorAll('button').forEach(function (b) {
+    // solo le frecce: dentro una slide possono esserci altri pulsanti (play, Audio)
+    s.querySelectorAll(':scope > .in, :scope > .av').forEach(function (b) {
       b.addEventListener('click', function () { ul.scrollTo({ left: ((ora() + (b.className === 'av' ? 1 : n - 1)) % n) * ul.clientWidth, behavior: fermo ? 'auto' : 'smooth' }); });
     });
     if (conta) ul.addEventListener('scroll', function () { conta.textContent = (ora() + 1) + ' di ' + n; }, { passive: true });
+    // un video «clicca e guarda» si ferma quando si passa all'altra slide
+    var attesa1 = 0;
+    ul.addEventListener('scroll', function () {
+      clearTimeout(attesa1);
+      attesa1 = setTimeout(function () { var k = ora(); Array.from(ul.children).forEach(function (li, i) { if (i !== k) li.querySelectorAll('video[data-fermo]').forEach(function (v) { if (!v.paused) v.pause(); }); }); }, 120);
+    }, { passive: true });
+  });
+
+  // Fase 3r: intervista con un lettore sobrio. Parte muta quando si vede per metà, si ferma (e torna muta) quando esce.
+  // Se la versione su R2 non si carica, al suo posto gira il loop muto di 8 s del sito e lettore e «Audio» spariscono: mai un lettore rotto
+  document.querySelectorAll('[data-lettore]').forEach(function (box) {
+    var v = box.querySelector('video'), pp = box.querySelector('.pp'), barra = box.querySelector('.lettore input'), tempo = box.querySelector('.ora');
+    var fermata = false, visto = false, tira = false;
+    var mmss = function (s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    var stato = function () {
+      var va = !v.paused && !v.ended;
+      pp.classList.toggle('va', va); pp.setAttribute('aria-label', va ? 'Pausa' : 'Riproduci');
+    };
+    var avanza = function () {
+      if (tira || !v.duration) return;
+      var q = v.currentTime / v.duration;
+      barra.value = Math.round(q * 1000); barra.style.setProperty('--pos', (q * 100).toFixed(2) + '%');
+      barra.setAttribute('aria-valuetext', mmss(v.currentTime) + ' di ' + mmss(v.duration));
+      tempo.textContent = mmss(v.currentTime) + ' / ' + mmss(v.duration);
+    };
+    var riserva = function () {
+      if (box.classList.contains('riserva')) return;
+      box.classList.add('riserva');
+      v.querySelectorAll('source').forEach(function (s) { s.remove(); });
+      v.src = matchMedia('(max-width: 768px)').matches ? box.dataset.riservaTel : box.dataset.riserva;
+      v.loop = true; v.muted = true; v.setAttribute('aria-label', 'Due interviste al pubblico del Bike Festival, senza audio');
+      v.load(); if (visto && !fermo) v.play().catch(function () {});
+    };
+    var ultima = v.querySelector('source:last-of-type');
+    if (ultima) ultima.addEventListener('error', riserva);
+    v.addEventListener('error', function () { if (v.error && !box.classList.contains('riserva')) riserva(); });
+    ['play', 'pause', 'ended'].forEach(function (n) { v.addEventListener(n, stato); });
+    v.addEventListener('play', function () { fermata = false; });
+    v.addEventListener('ended', function () { fermata = true; });
+    v.addEventListener('timeupdate', avanza); v.addEventListener('loadedmetadata', avanza);
+    pp.addEventListener('click', function () {
+      if (v.paused || v.ended) { fermata = false; v.play().catch(function () {}); }
+      else { fermata = true; v.pause(); }
+    });
+    barra.addEventListener('input', function () {
+      tira = true; var q = barra.value / 1000;
+      barra.style.setProperty('--pos', (q * 100).toFixed(2) + '%');
+      if (v.duration) { v.currentTime = q * v.duration; tempo.textContent = mmss(v.currentTime) + ' / ' + mmss(v.duration); }
+    });
+    barra.addEventListener('change', function () { tira = false; avanza(); });
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+      var e = es[es.length - 1]; visto = e.intersectionRatio >= 0.5;
+      if (visto && !fermata && !fermo && v.paused) v.play().catch(function () {});
+      else if (!e.isIntersecting) { if (!v.paused) v.pause(); v.muted = true; } // sul telefono la pausa può averla già data la regola «un video alla volta»
+    }, { threshold: [0, 0.5] }).observe(v);
+    stato();
+  });
+
+  // Fase 3r: foto che si aprono intere (il rig nella pipeline). Si chiude con X, Esc, tocco fuori o Indietro; la pagina sotto non scorre
+  var finestra = null, daFoto = null;
+  var chiudiFoto = function () { if (!finestra || !finestra.open) return; if (history.state && history.state.foto) history.back(); else finestra.close(); };
+  document.querySelectorAll('[data-intera]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!finestra) {
+        finestra = document.createElement('dialog'); finestra.className = 'intera'; finestra.setAttribute('aria-label', 'Foto intera');
+        finestra.innerHTML = '<img alt="" decoding="async"><button type="button" class="chiudi" aria-label="Chiudi">×</button>';
+        document.body.appendChild(finestra);
+        finestra.addEventListener('click', function (e) { if (e.target === finestra || e.target.closest('.chiudi')) chiudiFoto(); });
+        finestra.addEventListener('cancel', function (e) { e.preventDefault(); chiudiFoto(); });
+        finestra.addEventListener('close', function () { document.documentElement.classList.remove('foto-aperta'); if (daFoto) daFoto.focus({ preventScroll: true }); });
+        addEventListener('popstate', function () { if (finestra.open) finestra.close(); });
+      }
+      var img = finestra.querySelector('img');
+      img.src = b.dataset.intera; img.alt = b.dataset.alt; img.width = +b.dataset.w; img.height = +b.dataset.h;
+      daFoto = b; document.documentElement.classList.add('foto-aperta');
+      finestra.showModal(); history.pushState({ foto: true }, '');
+    });
   });
 
   // Non una transizione CSS: in Safari l'ultimo istante può mostrare per un fotogramma la posizione di partenza
@@ -242,10 +320,11 @@
     var gesto = false, fermo1 = false, finoA = 0, mosso = 0, dita = false, ruote = [], conto = 0;
     var riposo = function (n) { return bordo + n * PASSO; };
     var vicino = function (y) { return Math.max(0, Math.min(ultimo, Math.round((y - bordo) / PASSO))); };
+    // Fase 3r: la classe è «passato», non «fatto»: .fatto era anche il testo dei Riconoscimenti (19 px) e rimpiccioliva la parola che usciva
     var mostraPannello = function (n) {
       if (n === era) return;
       era = n;
-      muovi(tutti, 'transform', function () { gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('fatto', i < n); }); }); }, DURATA);
+      muovi(tutti, 'transform', function () { gruppi.forEach(function (g) { g.forEach(function (el, i) { el.classList.toggle('qui', i === n); el.classList.toggle('passato', i < n); }); }); }, DURATA);
       regola();
     };
     var posa = function () { base = riposo(era); if (Math.abs(scrollY - cima - base) > 1) scrollTo(0, cima + base); prima = scrollY - cima; };
