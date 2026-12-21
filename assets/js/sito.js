@@ -172,7 +172,10 @@
 
   // Video «clicca e guarda»
   document.querySelectorAll('[data-gioca]').forEach(function (b) {
-    b.addEventListener('click', function () { var v = b.parentNode.querySelector('video'); b.remove(); v.controls = true; v.play().catch(function () {}); v.focus(); });
+    var v = b.parentNode.querySelector('video'), togli = function () { if (b.isConnected) { b.remove(); v.controls = true; } };
+    // data-suono: il video parte muto per il pulsante «Audio», ma con il play si sente subito
+    b.addEventListener('click', function () { togli(); if (v.hasAttribute('data-suono')) v.muted = false; v.play().catch(function () {}); v.focus(); });
+    v.addEventListener('play', togli); // partito dal pulsante «Audio»
   });
 
   // Frecce dei post con più video
