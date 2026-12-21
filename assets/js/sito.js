@@ -30,6 +30,23 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') chiudi(); });
   }
 
+  // Poster dei video in data-poster (regola 6): si scaricano solo a 800 px dallo schermo, non all'apertura della pagina
+  var conPoster = document.querySelectorAll('video[data-poster]'), metti = function (v) { v.poster = v.dataset.poster; };
+  // si comincia dopo il «load», così non tolgono banda alla foto d'apertura
+  // si osserva la sezione, non il video: le slide dei caroselli e i pannelli del Racconto sono ritagliati e non risulterebbero mai vicini
+  var osservaPoster = function () {
+    var ossPoster = new IntersectionObserver(function (es) { es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      (e.target.matches('video') ? [e.target] : e.target.querySelectorAll('video[data-poster]')).forEach(metti);
+      ossPoster.unobserve(e.target);
+    }); }, { rootMargin: '800px' });
+    var visti = new Set();
+    conPoster.forEach(function (v) { var s = v.closest('section, footer') || v; if (!visti.has(s)) { visti.add(s); ossPoster.observe(s); } });
+  };
+  if (!window.IntersectionObserver) conPoster.forEach(metti);
+  else if (document.readyState === 'complete') osservaPoster();
+  else addEventListener('load', osservaPoster);
+
   // Video: partono solo quando si vedono; con «riduci movimento» restano fermi sul poster con i comandi
   var regola = function () {}, video = document.querySelectorAll('video:not([data-fermo]):not([data-passa])');
   if (fermo) video.forEach(function (v) { if (!v.closest('a, .passo')) v.controls = true; });
@@ -172,7 +189,10 @@
 
   // Video «clicca e guarda»
   document.querySelectorAll('[data-gioca]').forEach(function (b) {
-    b.addEventListener('click', function () { var v = b.parentNode.querySelector('video'); b.remove(); v.controls = true; v.play().catch(function () {}); v.focus(); });
+    var v = b.parentNode.querySelector('video'), togli = function () { if (b.isConnected) { b.remove(); v.controls = true; } };
+    // data-suono: il video parte muto per il pulsante «Audio», ma con il play si sente subito
+    b.addEventListener('click', function () { togli(); if (v.hasAttribute('data-suono')) v.muted = false; v.play().catch(function () {}); v.focus(); });
+    v.addEventListener('play', togli); // partito dal pulsante «Audio»
   });
 
   // Frecce dei post con più video

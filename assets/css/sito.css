@@ -945,3 +945,35 @@ dt{color:var(--testo2)}dd{margin:0;color:var(--testo);text-align:right}
   .passo{padding-block:10px;gap:10px}
 }
 }
+
+/* ───────── Fasi 3m-3o: Cuet, serate, Garda Trentino Experience, verticali, rig, film ───────── */
+.pic{display:contents}
+/* La locandina della Cuet si vede intera, con la scritta e i loghi */
+.accanto .fila img.intero{aspect-ratio:1200/798;object-fit:contain}
+/* Pipeline, passo 01: il rig è verticale e resta intero, come una clip verticale in un monitor 16:9 */
+.quadro img.rig{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+/* Garda Trentino Experience: quattro foto sotto il loop */
+.quattro{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.quattro img{border-radius:12px;aspect-ratio:3/2;object-fit:cover}
+@media(min-width:800px){.quattro{grid-template-columns:repeat(4,1fr)}}
+/* Video e foto verticali per i social */
+.verticali{display:grid;grid-template-columns:minmax(0,420px);justify-content:center;gap:48px;margin-top:clamp(32px,6vh,64px)}
+@media(min-width:800px){.verticali{grid-template-columns:repeat(2,minmax(0,420px));gap:clamp(32px,5vw,72px);align-items:start}}
+.verticali .trailer video{aspect-ratio:9/16}
+.verticali img{border-radius:12px}
+.verticali .audio{margin-top:16px}
+/* Il film su Dall'alto: poster o video, sempre 16:9 */
+.film img{aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+/* Fase 3q: reel del Bike Festival 2025. Nel feed il 9:16 sta intero nel riquadro quadrato, su fondo nero */
+.post .reel{position:relative;background:#000}
+.scorri .reel video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+/* .scorri button è lo stile delle frecce del carosello: qui va annullato */
+.scorri .reel .audio{position:absolute;top:auto;left:auto;right:10px;bottom:10px;margin:0;width:auto;height:auto;min-height:44px;padding:0 14px 0 10px;gap:6px;border-radius:8px;background:var(--testo);color:#0a0a0a;font:500 14px/1 var(--ff)}
+.scorri .reel .audio[aria-pressed=true]{background:var(--acc);color:var(--suacc)}
+.reel .audio svg{width:22px;height:22px}
+.post header .ico-reel{display:inline-block;width:15px;height:15px;margin-left:6px;vertical-align:-2px;stroke-width:1.8;color:var(--testo2)}
+.ico-reel .pieno{fill:currentColor;stroke:none}
+/* Eventi e sport: il reel verticale accanto alla foto, al clic con l'audio */
+.fila figure.verticale{max-width:380px;margin-top:24px}
+.verticale .trailer video{aspect-ratio:9/16;background:#000}
+.verticale figcaption{margin-top:10px}
