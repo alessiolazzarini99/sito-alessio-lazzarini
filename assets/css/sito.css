@@ -38,6 +38,8 @@ p{color:var(--testo2);text-wrap:pretty}
 .barra nav a{display:flex;align-items:center;min-height:44px;padding:0 10px;font-size:13px;color:rgba(255,255,255,.72);text-decoration:none;white-space:nowrap}
 .barra nav a:hover,.barra nav a[aria-current]{color:var(--testo)}
 .barra nav a[aria-current]{color:var(--acc)}
+/* 3r: con «Home» le voci sono otto; sotto i 1100 px si stringono un po', così «Contatti» resta nello schermo */
+@media(min-width:1021px) and (max-width:1099.98px){.barra nav{gap:0}.barra nav a{padding:0 7px}}
 .barra .btn{min-height:30px;padding:0 13px;border-radius:6px;font-size:13px}
 .dito,.menu-su{display:none}
 .foglio{display:none;position:fixed;inset:0;z-index:60;background:var(--fondo);flex-direction:column;justify-content:flex-end;padding:24px var(--m) calc(72px + env(safe-area-inset-bottom));overflow-y:auto}
@@ -56,10 +58,12 @@ p{color:var(--testo2);text-wrap:pretty}
   .menu-aperto .barra{z-index:65;background:var(--fondo)}.foglio{padding-top:calc(var(--barra) + 8px)}
   .foglio a:first-child{margin-top:auto}.foglio{justify-content:flex-start}
   .barra{background:rgba(10,10,10,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .dito{display:grid;grid-template-columns:1.15fr 1fr 1fr .9fr;position:fixed;inset:auto 0 0 0;z-index:70;height:var(--sotto);padding-bottom:env(safe-area-inset-bottom);background:var(--alto);border-top:1px solid var(--riga)}
+  .dito{display:grid;grid-template-columns:.95fr 1.1fr .95fr 1.05fr .95fr;position:fixed;inset:auto 0 0 0;z-index:70;height:var(--sotto);padding-bottom:env(safe-area-inset-bottom);background:var(--alto);border-top:1px solid var(--riga)}
   .dito a,.dito button{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0;border:0;background:none;color:var(--testo2);font:500 15px/1 var(--ff);text-decoration:none;cursor:pointer}
   .dito a[aria-current],.dito button[aria-expanded=true]{color:var(--testo);box-shadow:inset 0 2px 0 var(--acc)}
 }
+/* Fase 3r: «Home» è la prima voce della barra in basso; sui telefoni stretti le cinque voci restano su una riga */
+@media(max-width:359px){.dito a,.dito button{font-size:13.5px}}
 
 /* Racconto: frase fissa, ultima parola che cambia */
 .racconto h2{padding-inline:var(--m);margin-bottom:36px;font-size:clamp(46px,7.6vw,136px);line-height:1.08;letter-spacing:-.045em}
@@ -278,7 +282,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;a
   .scatti .parole>span,.scatti .pagina{animation:none}
   .scatti .parole>span{transform:translateY(105%)}.scatti .pagina{transform:translateY(101%)}
   .scatti .parole>.qui,.scatti .pagina.qui{transform:none}
-  .scatti .parole>.fatto{transform:translateY(-105%)}.scatti .pagina.fatto{transform:scale(.93)}
+  .scatti .parole>.passato{transform:translateY(-105%)}.scatti .pagina.passato{transform:scale(.93)}
   /* L'auto a tutta larghezza. Oltre i 1920 px il video 1080 sgranerebbe: resta nei margini */
   @media(min-width:1021px) and (max-width:1920px){.pagina.a .q{margin-inline:calc(var(--m)*-1);border-radius:0}}
 
@@ -816,7 +820,7 @@ dt{color:var(--testo2)}dd{margin:0;color:var(--testo);text-align:right}
 .mk::before,.marca h3::before{content:"";position:absolute;inset:0;background:var(--c)}
 .marca h3{position:relative;margin:14px 0 16px;padding:0 12px;font-size:16px;line-height:36px;letter-spacing:0;border-radius:4px;background:#242427;overflow:clip}
 .marca h3::before{inset:0 auto 0 0;width:3px}
-.fatto{font-size:19px;line-height:1.42;color:var(--testo)}
+.marca .fatto{font-size:19px;line-height:1.42;color:var(--testo)}
 .nota-m{margin-top:10px;font-size:16px}
 .marca figure,.quattro{margin-top:20px}
 .marca video,.quattro img{border-radius:6px;background:var(--alto);aspect-ratio:16/9;object-fit:cover}
@@ -917,9 +921,10 @@ dt{color:var(--testo2)}dd{margin:0;color:var(--testo);text-align:right}
   .visore .txt{background:none;animation-name:testo}
   .visore>.p1{animation-name:passa-primo}.visore .p1 .txt{animation-name:testo-primo}
   .visore>.ult{animation-name:passa-ultimo}.visore .ult .txt{animation-name:testo-ultimo}
-  @keyframes passa{0%{opacity:0}12.28%,99.99%{opacity:1}100%{opacity:0}}
-  @keyframes passa-primo{0%,99.99%{opacity:1}100%{opacity:0}}
-  @keyframes passa-ultimo{0%{opacity:0}12.28%,100%{opacity:1}}
+  /* 3r: pointer-events va a scatto con l'opacità, così un passaggio invisibile non prende il tocco destinato a quello sotto (la foto del rig) */
+  @keyframes passa{0%{opacity:0;pointer-events:none}12.28%,99.99%{opacity:1;pointer-events:auto}100%{opacity:0;pointer-events:none}}
+  @keyframes passa-primo{0%,99.99%{opacity:1;pointer-events:auto}100%{opacity:0;pointer-events:none}}
+  @keyframes passa-ultimo{0%{opacity:0;pointer-events:none}12.28%,100%{opacity:1;pointer-events:auto}}
   @keyframes testo{0%,6.14%{opacity:0}12.28%,87.72%{opacity:1}93.86%,100%{opacity:0}}
   @keyframes testo-primo{0%,87.72%{opacity:1}93.86%,100%{opacity:0}}
   @keyframes testo-ultimo{0%,6.14%{opacity:0}12.28%,100%{opacity:1}}
@@ -977,3 +982,45 @@ dt{color:var(--testo2)}dd{margin:0;color:var(--testo);text-align:right}
 .fila figure.verticale{max-width:380px;margin-top:24px}
 .verticale .trailer video{aspect-ratio:9/16;background:#000}
 .verticale figcaption{margin-top:10px}
+
+/* ───────── Fase 3r ───────── */
+/* Bike Festival 2025: foto e reel nello stesso riquadro, con le frecce; con il dito si scorre e basta.
+   .scorri e .trailer portano già degli stili (frecce del feed, video 16:9): qui si adattano */
+.giostra .scorri{border-radius:16px;overflow:hidden;background:#000}
+.giostra .scorri li{aspect-ratio:3/2}
+.accanto .fila .giostra li>img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0}
+.giostra .trailer,.giostra .trailer video{width:100%;height:100%}
+.accanto .fila .giostra .trailer video{aspect-ratio:auto;object-fit:contain;border-radius:0;background:#000}
+.giostra .scorri .gioca{top:0;left:0;margin:0;width:100%;height:100%;border-radius:0;font:inherit}
+.giostra .scorri>button{z-index:2}
+.giostra figcaption{margin-top:10px}
+@media(max-width:899.98px){.giostra .scorri li{aspect-ratio:1}}
+
+/* Intervista del 2026: video, poi una riga con il lettore e il pulsante «Audio» */
+.intervista{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 16px}
+.intervista video{grid-column:1/-1;width:100%}
+.intervista .audio{grid-column:2;grid-row:2;min-height:44px;padding:0 16px 0 12px;font-size:15px}
+.lettore{grid-column:1;grid-row:2;display:flex;align-items:center;gap:12px;min-width:0}
+.lettore .pp{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.34);border-radius:50%;background:none;color:var(--testo);cursor:pointer}
+.lettore .pp svg{width:18px;height:18px;fill:currentColor}
+.lettore .pp .p,.lettore .pp.va .g{display:none}.lettore .pp.va .p{display:inline}
+.lettore input{flex:1;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;--pos:0%}
+.lettore input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--acc) var(--pos),rgba(255,255,255,.24) var(--pos))}
+.lettore input::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.24)}
+.lettore input::-moz-range-progress{height:4px;border-radius:2px;background:var(--acc)}
+.lettore input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:50%;background:var(--testo)}
+.lettore input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--testo)}
+.lettore input:focus-visible{outline:2px solid var(--testo);outline-offset:2px}
+.lettore .ora{flex:none;min-width:4.6em;font-size:14px;font-variant-numeric:tabular-nums;color:var(--testo2);text-align:right}
+.intervista.riserva .lettore,.intervista.riserva .audio{display:none}
+
+/* Pipeline, passo 01: la foto del rig si apre intera */
+.quadro .ingrandisci{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px;border:0;background:none;cursor:zoom-in}
+.ingrandisci svg{width:36px;height:36px;padding:9px;border-radius:50%;background:rgba(10,10,10,.72);fill:none;stroke:var(--testo);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ingrandisci:focus-visible{outline:2px solid var(--testo);outline-offset:-2px}
+dialog.intera{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(10,10,10,.94);color:var(--testo);overscroll-behavior:contain}
+dialog.intera::backdrop{background:rgba(10,10,10,.6)}
+dialog.intera[open]{display:grid;place-items:center}
+dialog.intera img{max-width:calc(100vw - 32px);max-height:calc(100dvh - 120px);width:auto;height:auto;border-radius:8px}
+dialog.intera .chiudi{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.34);border-radius:50%;background:rgba(10,10,10,.72);color:var(--testo);font:300 30px/1 var(--ff);cursor:pointer}
+html.foto-aperta{overflow:hidden}
